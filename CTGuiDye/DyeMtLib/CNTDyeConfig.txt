@@ -1,0 +1,60 @@
+CellNTech Smear Equipment Configuration Ver.001 Update Date : 2013/10/01
+
+1. PRC_Comm
+
+(1) PRC_IP_Address 192.168.0.105
+(2) PRC_Port 4000
+(3) PRC_Input_No 32
+(4) PRC_Output_No 32
+(5) PRC_Motor_No 3
+
+2. Client_Socket(Smear)
+
+(1) Host_IP_Address 192.168.0.128
+(2) Host_Port 9501
+
+3. Server_Socket(Seal)
+
+(1) Host_IP_Address 192.168.0.128
+(2) Host_Port 9501
+
+4. Teaching Point
+
+(1) ORG_X 10
+(2) ORG_Y 15
+(3) ORG_Z 25
+(4) LOADER_X 10
+(5) LOADER_Y 20
+(6) TANK_X 12
+(7) TANK_Y 23
+(8) UPZ 13
+(9) DOWNZ 24
+(10) DIPUP 15
+(11) DIPDOWN 16
+(12) BUFFER1ST_X 13
+(13) BUFFER1ST_Y 13
+(14) UNLOADER_X 12
+(15) UNLOADER_Y 12
+
+5. Offset
+
+(1) OFFSET_X 7
+(2) OFFSET_Y 8
+(3) OFFSET_BUFFER 9
+(4) OFFSET_SHIFT 4
+(5) OFFSET_CLAMP 13
+
+6. Pump Configuration
+
+(1) Pump1 1,4
+(2) Pump2 2,4
+(3) Pump3 3,2
+(4) Pump4 4,2
+(5) Operating Time 60000
+
+
+
+
+
+
+

@@ -1,0 +1,65 @@
+CellNTech Smear Equipment Configuration Ver.002 Update Date : 2013/12/16
+
+1. CTS_Comm
+
+(1) CTS_COM 2
+(2) CTS_Boudrate 57600
+(3) CTS_Input_No 16
+(4) CTS_Output_No 8
+(5) CTS_Motor_No 3
+
+2. Teaching Point
+
+(1) ORG_X 54.000
+(2) ORG_Y 15.000
+(3) ORG_Z 9.000
+(4) LOADER_X 22.380
+(5) LOADER_Y 391.130
+(6) TANK_X 184.350
+(7) TANK_Y 391.130
+(8) UPZ 5.000
+(9) DOWNZ 132.280
+(10) DIPUP 108.000
+(11) DIPDOWN 116.000
+(12) BUFFER1ST_X 20.000
+(13) BUFFER1ST_Y 20.000
+(14) UNLOADER_X 739.190
+(15) UNLOADER_Y 391.130
+
+5. Offset
+
+(1) OFFSET_X 135.000
+(2) OFFSET_Y 130.000
+(3) OFFSET_BUFFER 9.000
+(4) OFFSET_SHIFT 4.000
+(5) OFFSET_CLAMP -20.000
+(6) OFFSET_GAUZE 100.000
+
+6. Loader&Unloader Position
+0
+(1) Loader_Position_1st_X 0
+(2) Loader_Position_1st_Y 3
+(3) Loader_Position_2nd_X 0
+(4) Loader_Position_2nd_Y 2
+(5) Unloader_Position_1st_X 5
+(6) Unloader_Position_1st_Y 3
+(7) Unloader_Position_2nd_X 5
+(8) Unloader_Position_2nd_Y 2
+
+7. WaitTime
+
+(1) Before_Wait_Time 0
+(2) After_Wait_Time 500
+
+8. Sensor
+
+(1) Exsist_Sensor_Ver 1
+
+
+
+
+
+
+
+
+

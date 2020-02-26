@@ -1,0 +1,6 @@
+
+- 기존 프로그램: PAPStainer-01-01 E
+- 변경 프로그램: PAPStainer-01-02
+
+- 수정 사항:	1) Init 시, Continue 메시지 출력
+		   => 출력되지 않도록 변경

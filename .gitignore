@@ -1,0 +1,15 @@
+
+*.ncb
+*.htm
+*.obj
+*.exe
+*.pch
+*.pdb
+*.res
+*.idb
+*.htm
+*.user
+*.suo
+*.rsp
+SmartUiLib.lib
+!SDCARD/**
