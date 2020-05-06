@@ -20,6 +20,7 @@ private:
 public:
 	CReceipeMgr(void);
 	~CReceipeMgr(void);
+	static int OnBusy(void *pVoid, int nTry);			// sqlite3의 "database is locked" 을 해결하기 위해서
 	bool InitReceipeMgr(void);
 	bool WriteReceipe(CReceipe rcp, CString Name);
 	bool WriteReceipe(CReceipe rcp, CString Name, CString LayoutName);
@@ -31,5 +32,7 @@ public:
 	void GetNameList(CString* pList, int* NumItem, int maxNumber);
 	void GetMatchedLayoutName(CString* LayoutName, CString RcpName);
 	void DeleteReceipe(CString Name);
+
+	int GetMaxCount();
 
 };

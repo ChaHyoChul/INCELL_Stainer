@@ -15,7 +15,7 @@ IMPLEMENT_DYNCREATE(CMenuSetupDlg, CDialogListPage)
 CMenuSetupDlg::CMenuSetupDlg(CWnd* pParent /*=NULL*/)
 	: CDialogListPage(CMenuSetupDlg::IDD, pParent)
 {
-
+	
 }
 
 CMenuSetupDlg::~CMenuSetupDlg()
@@ -63,6 +63,7 @@ BOOL CMenuSetupDlg::OnInitDialog()
 	BtnShapeInit();
 	InitFont();
 	GetDlgItem(IDC_BTN_SWCONFIG)->ShowWindow(SW_HIDE);
+	GetDlgItem(IDC_STATIC_VERSION)->SetWindowTextW(theApp.strVersion);
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -116,6 +117,9 @@ void CMenuSetupDlg::InitFont()
 	GetDlgItem(IDC_BTN_LAYOUT)->GetFont()->GetLogFont(&LogFont);
 	GetDlgItem(IDC_BTN_RECIPE)->GetFont()->GetLogFont(&LogFont);
 	GetDlgItem(IDC_BTN_SBACK)->GetFont()->GetLogFont(&LogFont);
+	GetDlgItem(IDC_BTN_SWCONFIG)->GetFont()->GetLogFont(&LogFont);
+
+	GetDlgItem(IDC_STATIC_VERSION)->GetFont()->GetLogFont(&LogFont);
 
 	LogFont.lfWeight = 700;
 	LogFont.lfHeight = 15;
@@ -127,6 +131,9 @@ void CMenuSetupDlg::InitFont()
 	GetDlgItem(IDC_BTN_LAYOUT)->SetFont(&font);
 	GetDlgItem(IDC_BTN_RECIPE)->SetFont(&font);
 	GetDlgItem(IDC_BTN_SBACK)->SetFont(&font);
+	GetDlgItem(IDC_BTN_SWCONFIG)->SetFont(&font);
+
+	GetDlgItem(IDC_STATIC_VERSION)->SetFont(&font);
 
 }
 
@@ -134,6 +141,8 @@ void CMenuSetupDlg::OnBnClickedBtnSback()
 {
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Back Button Click"));
 	::SendMessage(GetParent()->GetSafeHwnd(), WM_SBACK, 0, 0);
+	::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
+	::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 0, 0);
 }
 
 void CMenuSetupDlg::OnBnClickedBtnTeach()
@@ -203,6 +212,7 @@ void CMenuSetupDlg::OnBnClickedBtnRecipe()
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Recipe Button Click"));
 
 	::SendMessage(GetParent()->GetSafeHwnd(), WM_RECIPE, 0, 0);
+	//::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
 }
 
 void CMenuSetupDlg::OnBnClickedBtnLayout()
@@ -214,7 +224,34 @@ void CMenuSetupDlg::OnBnClickedBtnLayout()
 void CMenuSetupDlg::OnBnClickedBtnSwconfig()
 {
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Config Button Click"));
-	::SendMessage(GetParent()->GetSafeHwnd(), WM_SW, 0, 0);
+
+	CPasswordDlg dlg;
+	CMessageDlg M_dlg;
+
+	if(theApp.isPassword_ == false){
+		int ret = dlg.DoModal();
+		if(ret == IDCANCEL){
+			return;
+		}
+
+		if( dlg.PWstr == _T("2684") ){
+//			theApp.isPassword_ = true;
+			//CCTGuiDyeDlg dlg;
+
+			AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_APP_EXIT);	// 프로그램 종료하기
+		}
+		else{
+			theApp.Message = _T("Passwords do not match.");
+			M_dlg.DoModal();
+		}
+	}
+	else if(theApp.isPassword_ == true){
+
+		AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_APP_EXIT);	// 프로그램 종료하기
+	}
+
+	//CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Config Button Click"));
+	//::SendMessage(GetParent()->GetSafeHwnd(), WM_SW, 0, 0);
 }
 
 

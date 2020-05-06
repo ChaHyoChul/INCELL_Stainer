@@ -13,16 +13,15 @@ IMPLEMENT_DYNAMIC(COperSetupDlg, CDialog)
 COperSetupDlg::COperSetupDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(COperSetupDlg::IDD, pParent)
 {
-	m_pRecipeMgrE = new CReceipeMgr;
+	m_pRecipeMgrE = theApp.m_pRecipeMgr;
 	
-	m_pRecipeMgrE->InitReceipeMgr();
 	m_shmem_e = SharedMem::Instance();	
 	theApp.m_ini = new XIni;
 }
 
 COperSetupDlg::~COperSetupDlg()
 {
-	delete m_pRecipeMgrE;
+	//delete m_pRecipeMgrE;
 	font.DeleteObject();	
 	sFont.DeleteObject();
 
@@ -97,7 +96,8 @@ void COperSetupDlg::InsertHeaderItemData()
 	m_List_Edit.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 17,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("µ¸À½")); 
+	hNewFont=CreateFont( 17,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial"));
+	//hNewFont=CreateFont( 17,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial"));
 	m_List_Edit.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_Edit.InsertColumn(0,_T(""),LVCFMT_CENTER,0,-1);

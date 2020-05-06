@@ -78,6 +78,9 @@ bool CLayoutMgr::ReadLayoutNameFromLayoutMgr(CString* LayoutName, int ID)
 	}
 	else
 	{
+		sqlite3_finalize(statement);
+
+		statement = NULL;
 		::LeaveCriticalSection( &LayoutMgrSync );
 		return false;
 	}
@@ -114,6 +117,9 @@ bool CLayoutMgr::ReadIDFromLayoutMgr(CString* strID, CString LayoutName)
 	}
 	else
 	{
+		sqlite3_finalize(statement);
+		statement = NULL;
+
 		::LeaveCriticalSection( &LayoutMgrSync );
 		return false;
 	}
@@ -181,8 +187,9 @@ TRACE(L">20");
 TRACE(L">21");
 				i++;
 
-				Sleep(1);
+				//Sleep(1);
 			}
+			Sleep(1);
 
 			sqlite3_finalize(statement);
 
@@ -199,6 +206,8 @@ TRACE(L">24");
 		else
 		{
 TRACE(L">25");
+			sqlite3_finalize(statement);
+			statement = NULL;
 			::LeaveCriticalSection( &LayoutMgrSync );
 TRACE(L">26");
 			ReadLayoutLock = false;
@@ -211,6 +220,11 @@ TRACE(L">27");
 
 bool CLayoutMgr::WriteLayout(CLayout lay, CString Name)
 {
+	if(Name == _T(""))
+	{
+		return false;
+	}
+
 	::EnterCriticalSection( &LayoutMgrSync );
 
 	char* solname;
@@ -223,7 +237,7 @@ bool CLayoutMgr::WriteLayout(CLayout lay, CString Name)
 	{
 		sprintf_s(szTrace,sizeof(szTrace),"DB 삭제 실패 : %s\n",sqlite3_errmsg(pSQLite3));
 		pSQLite3 = NULL;
-		sqlite3_close(pSQLite3);
+		//sqlite3_close(pSQLite3);
 	}
 
 	sprintf_s(sqlStr,sizeof(sqlStr),"select ID from LayoutMgr where Name = '%s';",name);
@@ -245,6 +259,8 @@ bool CLayoutMgr::WriteLayout(CLayout lay, CString Name)
 	}
 	if(i==0)
 	{
+		bool isSQLITE_ROW = false;
+
 		sprintf_s(sqlStr,sizeof(sqlStr),"select ID from LayoutMgr;");
 
 		if(sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL) == SQLITE_OK)
@@ -252,13 +268,7 @@ bool CLayoutMgr::WriteLayout(CLayout lay, CString Name)
 
 			if(sqlite3_step(statement) == SQLITE_ROW)
 			{
-				sprintf_s(sqlStr,sizeof(sqlStr),"select MAX(ID) from LayoutMgr;");
-				if(sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL) == SQLITE_OK)
-				{
-					if(sqlite3_step(statement) == SQLITE_ROW)
-						ID = atoi((char*)sqlite3_column_text(statement,0));
-				}
-				ID=ID+1;
+				isSQLITE_ROW = true;
 			}			
 			else
 			{
@@ -266,10 +276,25 @@ bool CLayoutMgr::WriteLayout(CLayout lay, CString Name)
 			}
 
 			sqlite3_finalize(statement);
-
 			statement = NULL;
 
 		}
+
+		if(isSQLITE_ROW)
+		{
+			sprintf_s(sqlStr,sizeof(sqlStr),"select MAX(ID) from LayoutMgr;");
+
+			if(sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL) == SQLITE_OK)
+			{
+				if(sqlite3_step(statement) == SQLITE_ROW)
+					ID = atoi((char*)sqlite3_column_text(statement,0));
+
+				sqlite3_finalize(statement);
+				statement = NULL;
+			}
+			ID=ID+1;
+		}
+		
 
 
 		sprintf_s(sqlStr,sizeof(sqlStr),"insert into LayoutMgr (ID,Name) values('%d', '%s');",ID,name);
@@ -319,10 +344,11 @@ void CLayoutMgr::GetNameList(CString* pList, int maxNumber)
 	::EnterCriticalSection( &LayoutMgrSync );
 
 	int i=0;
+	int rtn = -1;
 	//pList = new CString[maxNumber];
 	sprintf_s(sqlStr,sizeof(sqlStr),"select Name from LayoutMgr;");
 	
-	if(sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL) == SQLITE_OK)
+	if((rtn = sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL)) == SQLITE_OK)
 	{
 		
 		while(sqlite3_step(statement) == SQLITE_ROW && i<maxNumber )
@@ -373,4 +399,31 @@ void CLayoutMgr::DeleteLayout(CString Name)
 	delete [] name;
 
 	::LeaveCriticalSection( &LayoutMgrSync );
+}
+
+int CLayoutMgr::GetMaxCount()
+{
+	::EnterCriticalSection( &LayoutMgrSync );
+
+	int iCount = 0;
+	//pList = new CString[maxNumber];
+	sprintf_s(sqlStr,sizeof(sqlStr),"select Name from LayoutMgr;");
+	
+	if(sqlite3_prepare_v2(pSQLite3, sqlStr, -1, &statement, NULL) == SQLITE_OK)
+	{
+		
+		while(sqlite3_step(statement) == SQLITE_ROW && iCount<MAX_LAYOUT_NUM )
+		{
+			iCount++;
+		}
+
+		sqlite3_finalize(statement);
+
+		statement = NULL;
+
+	}
+
+	::LeaveCriticalSection( &LayoutMgrSync );
+
+	return iCount;
 }

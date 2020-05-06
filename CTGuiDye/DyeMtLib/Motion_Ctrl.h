@@ -16,6 +16,8 @@ private:
 	CString input;
 	CString output;
 	CString motor;
+	int row;
+	int column;
 
 	
 public:

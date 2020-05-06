@@ -39,13 +39,13 @@ int CTopBarWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	dc = ::GetDC( GetSafeHwnd() );
 	hDC.Attach( dc );
 
-	GetClientRect( &rect );
+	GetClientRect( &_rect );
 
 	MemDC.Attach( ::CreateCompatibleDC(dc) );
-	m_Bitmap.Attach( ::CreateCompatibleBitmap(dc, rect.Width(), rect.Height() ) );
+	m_Bitmap.Attach( ::CreateCompatibleBitmap(dc, _rect.Width(), _rect.Height() ) );
 
 	pOldbmp = MemDC.SelectObject(&m_Bitmap);
-	MemDC.PatBlt(0,0,rect.Width(), rect.Height(), WHITENESS);
+	MemDC.PatBlt(0,0,_rect.Width(), _rect.Height(), WHITENESS);
 
 	HDC hdc = hDC.Detach();
 	::ReleaseDC(GetSafeHwnd(), hdc);
@@ -58,13 +58,13 @@ int CTopBarWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	pFont_ = new CFont();
 	ASSERT(pFont_);
 	if(theApp.LanguageSelect == CHN){
-		pFont_->CreateFont( 40, 22, 0, FW_BOLD,
-			FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		pFont_->CreateFont( 40, 22, 0, 0, FW_BOLD,
+			FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 			DEFAULT_QUALITY,DEFAULT_PITCH, _T("SimSun") );
 	}
 	else if( theApp.LanguageSelect == ENG){
-		pFont_->CreateFont( 32, 18, 0, FW_EXTRABOLD,
-			FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		pFont_->CreateFont( 32, 18, 0, 0, FW_EXTRABOLD,
+			FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 			DEFAULT_QUALITY,DEFAULT_PITCH, _T("Arial") );
 	}
 
@@ -78,7 +78,7 @@ void CTopBarWnd::OnPaint()
 {
 	CPaintDC dc(this); // device context for painting
 
-	::BitBlt( dc, 0, 0, rect.Width(), rect.Height(), MemDC, 0, 0, SRCCOPY );
+	::BitBlt( dc, 0, 0, _rect.Width(), _rect.Height(), MemDC, 0, 0, SRCCOPY );
 }
 
 void CTopBarWnd::DrawDeviceName()

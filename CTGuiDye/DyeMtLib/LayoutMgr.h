@@ -30,5 +30,7 @@ public:
 	
 	void GetNameList(CString* pList, int maxNumber);
 	void DeleteLayout(CString Name);
+
+	int GetMaxCount();
 };
 

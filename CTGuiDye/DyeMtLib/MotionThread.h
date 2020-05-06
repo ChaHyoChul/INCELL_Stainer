@@ -26,6 +26,10 @@
 #define WM_POS2	(WM_USER+28)
 #define WM_FINAL (WM_USER+29)
 
+#define WM_SOL (WM_USER+30)
+
+
+
 
 
 //#define SealPosX 4

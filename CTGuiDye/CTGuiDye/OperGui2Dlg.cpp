@@ -22,8 +22,8 @@ COperGui2Dlg::COperGui2Dlg(CWnd* pParent /*=NULL*/)
 	: CDialogListPage(COperGui2Dlg::IDD, pParent)
 {
 	theApp.m_ini = new XIni;
-	m_pRecipeMgr = new CReceipeMgr;
-	m_pRecipeMgr->InitReceipeMgr();	
+	m_pRecipeMgr = theApp.m_pRecipeMgr;
+
 	m_shmem = SharedMem::Instance();
 	pOperGuiWnd_ = NULL;
 	pPrcCtrWnd_ = NULL;
@@ -33,7 +33,7 @@ COperGui2Dlg::COperGui2Dlg(CWnd* pParent /*=NULL*/)
 
 COperGui2Dlg::~COperGui2Dlg()
 {
-	delete m_pRecipeMgr;
+	//delete m_pRecipeMgr;
 	delete theApp.m_ini;
 	theApp.m_ini = NULL;
 }
@@ -715,6 +715,37 @@ void COperGui2Dlg::InitCassetteLocationState()
 LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 {
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Run Button Click"));
+
+	//-----------------------------------------------------------------------------------
+	// 0. if Recipe DB or Layout DB is Empty, Show Message and Leave this Method.
+	CString tempMsgStr(_T(""));
+	CMessageDlg messageDlg;
+
+	int numRecipe = theApp.m_pRecipeMgr->GetMaxCount();
+	if( numRecipe <= 0 )
+	{
+		tempMsgStr.Format(_T("Recipe DB is empty.\n Please save at least one recipe."));
+		theApp.Message = tempMsgStr;
+
+		messageDlg.DoModal();
+		messageDlg.DestroyWindow();
+
+		return 0;
+	}
+	int numLayout = theApp.m_pLayoutMgr->GetMaxCount();
+	if( numLayout <= 0 )
+	{
+		tempMsgStr.Format(_T("Layout DB is empty.\n Please save at least one layout."));
+		theApp.Message = tempMsgStr;
+
+		messageDlg.DoModal();
+		messageDlg.DestroyWindow();
+
+		return 0;
+	}
+	//------------------------------------------------------------------------------------
+
+
 	CString strrun;
 	int Message;
 	CString chn;
@@ -886,6 +917,7 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 				tempCasMgr->GetCassete(insertCassetteIndex)->stage = countinueStageRack1 + 1;	// 정전시 이어실행하기에서 START/END Buffer Rack 유무확인 중 강제종료하면, 한 단계 전 Step에서 이어실행하도록 변경되는 현상 보완
 				tempCasMgr->GetCassete(insertCassetteIndex)->Step = tempCasMgr->rcps->receipes[tempCasMgr->GetCassete(insertCassetteIndex)->stage].step;
 				tempCasMgr->GetCassete(insertCassetteIndex)->_endTime = 0;
+				tempCasMgr->GetCassete(insertCassetteIndex)->bIsShutdownContinueStart = true;
 				insertCassetteIndex++;
 			}
 			if(optionRack2 < 2)
@@ -893,6 +925,7 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 				tempCasMgr->GetCassete(insertCassetteIndex)->stage = countinueStageRack2 + 1;	// 정전시 이어실행하기에서 START/END Buffer Rack 유무확인 중 강제종료하면, 한 단계 전 Step에서 이어실행하도록 변경되는 현상 보완
 				tempCasMgr->GetCassete(insertCassetteIndex)->Step = tempCasMgr->rcps->receipes[tempCasMgr->GetCassete(insertCassetteIndex)->stage].step;
 				tempCasMgr->GetCassete(insertCassetteIndex)->_endTime = 0;
+				tempCasMgr->GetCassete(insertCassetteIndex)->bIsShutdownContinueStart = true;
 				insertCassetteIndex++;
 			}
 
@@ -1049,6 +1082,9 @@ LRESULT COperGui2Dlg::OnWaterSupplyBtn(WPARAM wparam, LPARAM lparam)
 //	theApp.pMotionCtrl->OperSol( e2(WaterOneSupply), 1, true );
 //	theApp.pMotionCtrl->OperSol( e2(WaterTwoSupply), 1, true );
 
+	CMotionThread::Instance()->OpenWaterSol();
+
+
 	theApp.pBitmapWnd[WATERSUPPLYBTN]->ShowWindow(false);
 	theApp.pBitmapWnd[WATERCLOSEBTN]->ShowWindow(true);
 	return 0;
@@ -1062,6 +1098,8 @@ LRESULT COperGui2Dlg::OnWaterCloseBtn(WPARAM wparam, LPARAM lparam)
 //	theApp.pMotionCtrl->OperSol( e2(WaterOneSupply), 1, false );
 //	theApp.pMotionCtrl->OperSol( e2(WaterTwoSupply), 1, false );
 
+	CMotionThread::Instance()->CloseWaterSol();
+
 	theApp.pBitmapWnd[WATERSUPPLYBTN]->ShowWindow(true);
 	theApp.pBitmapWnd[WATERCLOSEBTN]->ShowWindow(false);
 	return 0;
@@ -1072,17 +1110,52 @@ LRESULT COperGui2Dlg::OnRecipeLayoutChangeBtn(WPARAM wparam, LPARAM lparam)
 {
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("RecipeLayoutChange Button Click"));
 
+	// 0. if Recipe DB or Layout DB is Empty, Show Message and Leave this Method.
+	CString tempMsgStr(_T(""));
+	CMessageDlg dlg;
+
+	int numRecipe = theApp.m_pRecipeMgr->GetMaxCount();
+	if( numRecipe <= 0 )
+	{
+		tempMsgStr.Format(_T("Recipe DB is empty.\n Please save at least one recipe."));
+		theApp.Message = tempMsgStr;
+
+		dlg.DoModal();
+		dlg.DestroyWindow();
+
+		return 0;
+	}
+	int numLayout = theApp.m_pLayoutMgr->GetMaxCount();
+	if( numLayout <= 0 )
+	{
+		tempMsgStr.Format(_T("Layout DB is empty.\n Please save at least one layout."));
+		theApp.Message = tempMsgStr;
+
+		dlg.DoModal();
+		dlg.DestroyWindow();
+
+		return 0;
+	}
+
 	CRecipeLayoutChangeDlg RecipeLayoutChangeDlg;
 
 	int ret = RecipeLayoutChangeDlg.DoModal();
 
 	if(ret == IDOK)
 	{
+		// CRecipeLayoutChangeDlg::OnBnClickedOk()에서
+		// theApp.strRcp = pRcpName[RecipeListIndex];
+		// theApp.strLay = pLayName[LayoutListIndex]; 했음. DB내용만 바꾸기만 함.
+
+		m_pRecipeMgr->ChangeMatchedLayout(theApp.strRcp, theApp.strLay);
+
 //		InitCassetteLocationState();
 		UpdateSolName();
 		::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
 		theApp.LayNameIndex_ = 0;
 		::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 3, 0);
+
+		
 	}
 	else
 	{
@@ -1096,6 +1169,10 @@ LRESULT COperGui2Dlg::OnSettingsBtn(WPARAM wparam, LPARAM lparam)
 {
 	CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Settings Button Click"));
 	::SendMessage(GetParent()->GetSafeHwnd(), WM_SETTINGSBTN, 0, 0);
+
+	theApp.m_pLayoutMgr->ReadLayout(theApp.m_pLayout, theApp.strLay);
+	theApp.ConvertLayout();
+	::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
 	return 0;
 }
 

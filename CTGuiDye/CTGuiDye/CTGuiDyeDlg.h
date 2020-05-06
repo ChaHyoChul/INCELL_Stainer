@@ -64,6 +64,7 @@ public:
 	afx_msg LRESULT OnPos(WPARAM wparam, LPARAM lparam);
 	afx_msg LRESULT OnPos2(WPARAM wparam, LPARAM lparam);
 	afx_msg LRESULT OnFinal(WPARAM wparam, LPARAM lparam);
+	afx_msg LRESULT OnSol(WPARAM wparam, LPARAM lparam);
 	afx_msg LRESULT OnInputName(WPARAM wparam, LPARAM lparam);
 
 	afx_msg LRESULT OnSettings(WPARAM wparam, LPARAM lparam);

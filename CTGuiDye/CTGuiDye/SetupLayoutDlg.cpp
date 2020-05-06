@@ -32,8 +32,7 @@ CSetupLayoutDlg::CSetupLayoutDlg(CWnd* pParent /*=NULL*/)
 
 
 	m_pLayout_s = new CLayout;
-	m_pLayoutMgr_s = new CLayoutMgr;
-	m_pLayoutMgr_s->InitLayoutMgr();
+	m_pLayoutMgr_s = theApp.m_pLayoutMgr;
 }
 
 CSetupLayoutDlg::~CSetupLayoutDlg()
@@ -42,7 +41,7 @@ CSetupLayoutDlg::~CSetupLayoutDlg()
 	::DeleteCriticalSection( &LayoutLoadSync );
 
 	delete m_pLayout_s;
-	delete m_pLayoutMgr_s;
+	//delete m_pLayoutMgr_s;
 }
 
 void CSetupLayoutDlg::DoDataExchange(CDataExchange* pDX)
@@ -125,7 +124,7 @@ void CSetupLayoutDlg::InsertHeadItemInit()
 	m_List_Layout.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 9,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("돋음")); 
+	hNewFont=CreateFont( 10,0,0,0,FW_SEMIBOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_Layout.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_Layout.InsertColumn(0,_T(""),LVCFMT_CENTER,0,-1);
@@ -207,7 +206,7 @@ void CSetupLayoutDlg::LayoutComboUpdate()
 	CString pLayName[20];
 	m_pLayoutMgr_s->GetNameList(pLayName, buff);
 	for(int x=0; x<buff; x++){
-		if(pLayName[x] != _T(""))
+		if(pLayName[x].Trim() != _T(""))
 			m_Combo_Layout.AddString(pLayName[x]);
 	}
 
@@ -256,7 +255,7 @@ void CSetupLayoutDlg::OnBnClickedBtnLaysave()
 
 		LayName = SaveLayoutDlg.m_SelectedLayoutName;
 
-		if(LayName == _T("")){
+		if(LayName.Trim() == _T("")){
 			theApp.Message = _T("You Should to input for Layout Name!"); 
 			dlg.DoModal();
 		}
@@ -327,12 +326,14 @@ void CSetupLayoutDlg::OnBnClickedBtnLaysave()
 			}
 			m_pLayout_s->SetLayout(layout, LayName);
 			m_pLayoutMgr_s->WriteLayout(*m_pLayout_s, LayName);
-			theApp.LayNameIndex_ = 1;
 			LayoutComboUpdate();
-			theApp.SaveLayName_ = LayName;
-
 			initLayout(LayName);
+			theApp.m_pRecipeMgr->ChangeMatchedLayout(theApp.strRcp, LayName);
+			theApp.strLay = LayName;
 	//		initLayName();
+
+			theApp.Message = _T("Save layout is successfully finished.");
+			dlg.DoModal();
 		}
 	}
 	else
@@ -870,12 +871,14 @@ void CSetupLayoutDlg::initLayout(CString selectedLayoutName_ )
 
 		::EnterCriticalSection( &LayoutDlgSync );
 
-		SelectedLayoutName = selectedLayoutName_;
-
 		m_Combo_Layout.SetWindowText(selectedLayoutName_);
 		GetDlgItem(IDC_BUTTON_LAYOUTNAME)->SetWindowTextW(selectedLayoutName_);
+		SelectedLayoutName = selectedLayoutName_;
 
-		LayoutLoad();
+		if(selectedLayoutName_ != _T(""))
+		{
+			LayoutLoad();
+		}
 
 		::LeaveCriticalSection( &LayoutDlgSync );	
 
@@ -946,21 +949,47 @@ void CSetupLayoutDlg::OnBnClickedBtnLkeyboard()
 void CSetupLayoutDlg::OnBnClickedButtonLayoutdel()
 {
 	::EnterCriticalSection( &LayoutDlgSync );
+	
+	CString selectedLayoutName = _T("");
+	GetDlgItem(IDC_BUTTON_LAYOUTNAME)->GetWindowTextW(selectedLayoutName);
 
-	CMessageYNEx dlg;
-
-	dlg.m_StrMessageYNEx = _T("Do you want to delete the recipe named ") + SelectedLayoutName + _T("?");
-
-	int ret = dlg.DoModal();
-
-	if(ret == IDOK)
+	// 1. Layout이 DB에 저장되어 있는 Layout이라면,
+	if(selectedLayoutName != _T(""))
 	{
-		theApp.LayNameIndex_ = 2;
-		CString LayName = SelectedLayoutName;
-		
-		m_pLayoutMgr_s->DeleteLayout(LayName);
-		m_List_Layout.DeleteAllItems();
-		LayoutComboUpdate();
+		CMessageYNEx dlg;
+	
+		dlg.m_StrMessageYNEx = _T("Do you want to delete the Layout named ") + SelectedLayoutName + _T("?");
+	
+		int ret = dlg.DoModal();
+	
+		if(ret == IDOK)
+		{
+			theApp.LayNameIndex_ = 2;
+			CString LayName = SelectedLayoutName;
+			
+			m_pLayoutMgr_s->DeleteLayout(LayName);
+			m_List_Layout.DeleteAllItems();
+			LayoutComboUpdate();
+			initLayout(_T(""));
+			theApp.LayNameIndex_ = 0;
+	
+			m_Combo_Layout.GetLBText(0, LayName);
+	
+			initLayout(LayName);
+			initLayoutSelect(LayName);
+			theApp.m_pRecipeMgr->ChangeMatchedLayout(theApp.strRcp, LayName);
+			theApp.strLay = LayName;
+		}
+		else
+		{
+			::LeaveCriticalSection( &LayoutDlgSync );
+			return;
+		}
+	}
+	// 2. Layout이 임시 작성중인 Layout이라면, (아직 DB에 저장X)
+	else
+	{
+		LayoutClear();
 		initLayout(_T(""));
 	}
 
@@ -971,6 +1000,7 @@ void CSetupLayoutDlg::deleteLayName()
 {
 	m_Combo_Layout.SetWindowText(_T(""));
 }
+
 void CSetupLayoutDlg::OnBnClickedButtonAddlayout()
 {
 	::EnterCriticalSection( &LayoutDlgSync );
@@ -979,6 +1009,7 @@ void CSetupLayoutDlg::OnBnClickedButtonAddlayout()
 
 	initLayout(_T(""));
 
+	/*
 	CVirtualKeyBoardDlg dlg;
 
 	theApp.KeyboardIndex_ = 0;
@@ -991,6 +1022,7 @@ void CSetupLayoutDlg::OnBnClickedButtonAddlayout()
 
 		initLayout(theApp.strLay);
 	}
+	*/
 
 	::LeaveCriticalSection( &LayoutDlgSync );
 }
@@ -1006,7 +1038,7 @@ void CSetupLayoutDlg::OnBnClickedButtonLayoutname()
 //	CNumCstDlg dlg;
 //	CMessageDlg M_dlg;
 //	CMessageYesNoDlg n_dlg;
-
+	
 	CLayoutSelectDlg LayoutSelectDlg;
 	//	CMotionThread::Instance()->DemoMode = true;
 
@@ -1017,6 +1049,21 @@ void CSetupLayoutDlg::OnBnClickedButtonLayoutname()
 
 	m_pLayoutMgr_s->GetNameList(pLayName, buff);
 
+	int numLayout = m_pLayoutMgr_s->GetMaxCount();
+
+	CString tempMsgStr(_T(""));
+	CMessageDlg dlg;
+	if( numLayout <= 0 )
+	{
+		tempMsgStr.Format(_T("Layout DB is empty.\n Please save at least one layout."));
+		theApp.Message = tempMsgStr;
+
+		dlg.DoModal();
+		dlg.DestroyWindow();
+
+		::LeaveCriticalSection( &LayoutDlgSync );
+		return;
+	}
 //	::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 0, 0);
 
 	Message = LayoutSelectDlg.DoModal();
@@ -1025,6 +1072,10 @@ void CSetupLayoutDlg::OnBnClickedButtonLayoutname()
 		
 //		initLayout(pLayName[LayoutSelectDlg.LSavedItem]);
 		initLayoutSelect(pLayName[LayoutSelectDlg.LSavedItem]);
+
+		CString strLayout = pLayName[LayoutSelectDlg.LSavedItem];
+		theApp.m_pRecipeMgr->ChangeMatchedLayout(theApp.strRcp, strLayout);
+		theApp.strLay = strLayout;
 
 //		::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 0, 0);
 	}

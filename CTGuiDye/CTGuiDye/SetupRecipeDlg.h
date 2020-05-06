@@ -54,6 +54,10 @@ public:
 
 	void ImportRecipe();
 
+	void LayoutNameUpdate();
+
+	void ConvertStagetoSolution(int listIndex);
+
 
 // 대화 상자 데이터입니다.
 	enum { IDD = IDD_SETUP_RECIPEDLG };

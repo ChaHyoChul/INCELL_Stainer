@@ -69,4 +69,5 @@ public:
 	CButton m_Demo;
 	afx_msg void OnBnClickedCheck1();
 	afx_msg void OnBnClickedBtnHold();
+	afx_msg void OnBnClickedBtnExit();
 };

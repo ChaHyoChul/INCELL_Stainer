@@ -57,8 +57,8 @@ void CCassetteMgrDlg::InsertHeaderItemData()
 	m_List_Cstmgr.SetExtendedStyle (LVS_EX_GRIDLINES|LVS_EX_FULLROWSELECT);
 	m_List_Cstmgr.GetClientRect(&rect);
 
-	HFONT hNewFont;     
-	hNewFont=CreateFont( 13,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("µ¸À½")); 
+	HFONT hNewFont;      
+	hNewFont=CreateFont( 13,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial"));
 	m_List_Cstmgr.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_Cstmgr.InsertColumn(0,_T(""),LVCFMT_CENTER,0,-1);

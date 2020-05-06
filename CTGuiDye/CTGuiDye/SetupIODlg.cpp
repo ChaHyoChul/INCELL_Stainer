@@ -92,7 +92,7 @@ void CSetupIODlg::InitListCtrl()
 	m_List_input.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 16,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("µ¸À½")); 
+	hNewFont=CreateFont( 16,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_input.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 	m_List_output.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 

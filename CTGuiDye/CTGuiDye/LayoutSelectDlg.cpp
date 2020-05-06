@@ -18,16 +18,17 @@ CLayoutSelectDlg::CLayoutSelectDlg(CWnd* pParent /*=NULL*/)
 	LSavedSubitem = 0;
 	LayoutListIndex = -1;
 
+	iMaxCount = 0;
+
 	m_pLayout= new CLayout;
-	m_pLayoutMgr = new CLayoutMgr();
-	m_pLayoutMgr->InitLayoutMgr();	
+	m_pLayoutMgr = theApp.m_pLayoutMgr;
 }
 
 
 CLayoutSelectDlg::~CLayoutSelectDlg()
 {
 	delete m_pLayout;
-	delete m_pLayoutMgr;
+	//delete m_pLayoutMgr;
 }
 
 void CLayoutSelectDlg::DoDataExchange(CDataExchange* pDX)
@@ -54,6 +55,7 @@ BEGIN_MESSAGE_MAP(CLayoutSelectDlg, CDialog)
 	ON_NOTIFY(NM_CLICK, IDC_LIST_LAYOUTSELECT, &CLayoutSelectDlg::OnNMClickListLayoutselect)
 	ON_BN_CLICKED(IDC_BUTTON_LAYOUTSELECTUP, &CLayoutSelectDlg::OnBnClickedButtonLayoutselectup)
 	ON_BN_CLICKED(IDC_BUTTON_LAYOUTSELECTDOWN, &CLayoutSelectDlg::OnBnClickedButtonLayoutselectdown)
+	ON_BN_CLICKED(IDOK, &CLayoutSelectDlg::OnBnClickedOk)
 END_MESSAGE_MAP()
 
 
@@ -69,9 +71,40 @@ BOOL CLayoutSelectDlg::OnInitDialog()
 
 //	LayoutComboUpdate();
 	InitFont();
-	LayoutListUpdate();
+//	LayoutListUpdate();
 
-	OnBnClickedButtonLayoutselectdown();
+//	OnBnClickedButtonLayoutselectdown();
+
+	int buff = MAX_LAYOUT_NUM;
+	
+	CString pLayName[MAX_LAYOUT_NUM];
+	m_pLayoutMgr->GetNameList(pLayName, buff);
+	iMaxCount = m_pLayoutMgr->GetMaxCount();
+	
+	if(iMaxCount <= 0)
+		return TRUE;
+
+
+	LSavedItem = 0;
+
+	for(int x=0; x<buff; x++)
+	{
+		if(pLayName[x] != _T(""))
+			m_List_LayoutSelect.SetItemText( x, 1, pLayName[x] );
+		else
+			break;
+
+		if(pLayName[x] == theApp.strLay)
+		{
+			LSavedItem = x;
+		}
+	}
+
+	m_List_LayoutSelect.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+	m_List_LayoutSelect.SetItemState(LSavedItem, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+	m_List_LayoutSelect.EnsureVisible(LSavedItem, FALSE);
+	m_List_LayoutSelect.SetFocus();
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -107,7 +140,7 @@ void CLayoutSelectDlg::InsertHeadItemInit()
 	m_List_LayoutSelect.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 20,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("돋음")); 
+	hNewFont=CreateFont( 20,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_LayoutSelect.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_LayoutSelect.InsertColumn(-1,_T("Layout List"),LVCFMT_CENTER,300,-1);
@@ -160,6 +193,7 @@ void CLayoutSelectDlg::LayoutListUpdate()
 		else
 			break;
 	}
+	iMaxCount = m_pLayoutMgr->GetMaxCount();
 	//delete [] pLayName;	
 
 //	::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 0, 0);
@@ -217,12 +251,28 @@ void CLayoutSelectDlg::OnNMClickListLayoutselect(NMHDR *pNMHDR, LRESULT *pResult
 	NM_LISTVIEW* pNMView = (NM_LISTVIEW*)pNMHDR;
 
 	LSavedItem = LSavedSubitem = -1;
-	GetDlgItem(IDC_EDIT_LAYOUTSELECT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
-
+	//GetDlgItem(IDC_EDIT_LAYOUTSELECT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
+	
+	iMaxCount = m_pLayoutMgr->GetMaxCount();
+	
 	if(pNMView->iItem != -1)
 	{
-		LSavedItem = pNMView->iItem;
-		LSavedSubitem = pNMView->iSubItem;
+
+		CString tempStr = m_List_LayoutSelect.GetItemText(pNMView->iItem, 1);
+
+		if(tempStr != _T(""))
+		{
+			LSavedItem = pNMView->iItem;
+			LSavedSubitem = pNMView->iSubItem;
+		}
+		else
+		{
+			LSavedItem = iMaxCount -1;
+			m_List_LayoutSelect.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+			m_List_LayoutSelect.SetItemState(LSavedItem, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+			m_List_LayoutSelect.EnsureVisible(LSavedItem, FALSE);
+			m_List_LayoutSelect.SetFocus();
+		}
 	}
 
 	*pResult = 0;
@@ -258,4 +308,19 @@ void CLayoutSelectDlg::OnBnClickedButtonLayoutselectdown()
 	m_List_LayoutSelect.SetFocus();
 
 	LSavedItem = LayoutListIndex;
+}
+
+void CLayoutSelectDlg::OnBnClickedOk()
+{
+	// CSetupLayoutDlg::OnBnClickedButtonLayoutname() 에서 if( Message == IDOK )일 때 참고.
+
+
+	//CString strLayout = m_List_LayoutSelect.GetItemText(LSavedItem, 1);
+	//m_pRecipeMgr->ChangeMatchedLayout(theApp.strRcp, strLayout);
+	
+	//CReceipe* rcp = CReceipe::Instance();
+	//m_pRecipeMgr->ReadReceipe(rcp, theApp.strRcp);
+	//m_pRecipeMgr->WriteReceipe(*rcp, theApp.strRcp, strLayout);
+	//theApp.strLay = strLayout;
+	OnOK();
 }

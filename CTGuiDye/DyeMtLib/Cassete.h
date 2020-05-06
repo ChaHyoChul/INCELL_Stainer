@@ -21,6 +21,9 @@ public:
 	int pos[Pos_Axis];//현재 카세트가 있는 위치
 	//int numberOfSG;//카세트에 들어있는 슬라이드글라스 갯수
 	int startpos;
+
+	bool bIsShutdownContinueStart;	//이어실행하기 상태인지 확인하는 작업. MotionThread.cpp에서 바뀐다. DoNextStep()함수에서 쓰인다. //200519 이도훈
+
 public:
 	//CCassete(void);
 	CCassete(int waitTime, int _startPos, int x, int y);//생성할 때 대기 시간 정하기

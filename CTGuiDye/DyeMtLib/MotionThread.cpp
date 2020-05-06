@@ -35,6 +35,7 @@ CMotionThread::CMotionThread(void)
 	isGrab = false;
 	stopTime = 0;
 	restartTime = 0;
+	bIsShutdownContinueStart = false;
 }
 
 CMotionThread::~CMotionThread(void)
@@ -106,7 +107,9 @@ void CMotionThread::Execute(void)
 	//cmd = shMemory->Command_Read();
 	//doCommand(cmd);
 	
-	
+#if S_TEST==1
+		return;
+#else
 	try
 	{
 
@@ -126,13 +129,19 @@ void CMotionThread::Execute(void)
 		*/
 		if ((runMode != SharedMem::TStop && runMode != SharedMem::To_Stop))
 		{
-			if (!Motion_Done(ExternEMO))
+			if (Motion_Done(ExternEMO))
 			{
 				changeRunMode(SharedMem::To_Stop,true);
 			}
 		}
 		if ((runMode == SharedMem::To_Run || runMode == SharedMem::TRun) && DemoMode != true)
 		{
+			if(!Motion_Done(DoorSensor_L) || !Motion_Done(DoorSensor_R))
+			{
+				log->WriteLog(CLogManager::Exception,_T("Door is open."));
+				throw CMtException(CMtException::Thread,"Door is open. Please close the door.");
+			}
+
 			if (isGrab && Motion_Done(Exist_Check))
 			{
 				log->WriteLog(CLogManager::Exception,_T("Missing Cassette"));
@@ -161,6 +170,8 @@ void CMotionThread::Execute(void)
 	{
 		errProc(e);
 	}
+
+#endif
 
 }
 
@@ -317,7 +328,7 @@ bool CMotionThread::doRun(CString& strErrMsg)
 	strErrMsg=_T("");
 	if(runMode == SharedMem::TStop || runMode == SharedMem::TPause)
 	{
-		if (!Motion_Done(ExternEMO))
+		if (Motion_Done(ExternEMO))
 		{
 			log->WriteLog(CLogManager::Exception,_T("Current State is Stop"));
 			CMessage = _T("Release Stop Button");
@@ -478,6 +489,7 @@ void CMotionThread::updateState()
 		cherr = CT2CA(shMemory->smCtrl.err_code.operator LPCWSTR());	
 		if (runMode != SharedMem::TError)
 		{
+			cherr = "Controller Error " + cherr;
 			log->WriteLog(CLogManager::Exception,_T("Controller Error"));
 			throw CMtException(CMtException::PRC,(LPSTR)(LPCSTR)cherr.data());
 		}		
@@ -696,6 +708,7 @@ void CMotionThread::executeToStop()
 	case 0: break;
 	case 1:
 		CloseWaterSol();
+		::PostMessage(hwndparent, WM_SOL, 2, 0);
 
 		if (stopTime == 0)
 		{
@@ -798,6 +811,7 @@ void CMotionThread::executeToRun()
 	case 5000:
 		
 		OpenWaterSol();
+		::PostMessage(hwndparent, WM_SOL, 1, 0);
 
 		if( nStep_[SharedMem::TRun] < 1000 ) {
 			changeRunMode( SharedMem::TRun, true);
@@ -869,7 +883,7 @@ void CMotionThread::executeInit()
 	case 3000:
 		
 		CloseWaterSol();
-
+		::PostMessage(hwndparent, WM_SOL, 2, 0);
 		PRC.org();
 		
 		step = 4000;
@@ -916,6 +930,8 @@ void CMotionThread::executeError()
 	case 0: break;
 	case 1: 
 		CloseWaterSol();
+		::PostMessage(hwndparent, WM_SOL, 2, 0);
+		
 
 		if (stopTime == 0)
 		{
@@ -970,7 +986,8 @@ void CMotionThread::checkCtrl(void)
 	{
 		shMemory->smRunInfo.nctrl_State=SharedMem::CError;
 		string cherr;
-		cherr = CT2CA(shMemory->smCtrl.err_code.operator LPCWSTR());		
+		cherr = CT2CA(shMemory->smCtrl.err_code.operator LPCWSTR());
+		cherr = "Controller Error " + cherr;
 		throw CMtException(CMtException::PRC,(LPSTR)(LPCSTR)cherr.data());
 		
 		//doEmergency(logTxt);
@@ -1227,6 +1244,7 @@ void CMotionThread::executeRun()
 	CReceipe& rcp = *(shMemory->smRcp);
 	//CCassete*& casSet = CasMgr->CasMgr->casseteseteset;
 	int& casIndex = runInfo.runningCassete;
+	int cassetteStageIndex = 0;
 
 	switch(step)
 	{
@@ -1256,19 +1274,19 @@ void CMotionThread::executeRun()
 		switch(shMemory->numSensingCassetteInStartEndBaths)
 		{
 			case 0:
-				MotionCtrl->MoveToTank(shMemory->UnloaderPos[0][0],shMemory->UnloaderPos[0][1],true);
+				MotionCtrl->MoveToTank(shMemory->UnloaderPos[0][0],shMemory->UnloaderPos[0][1],true);	// UnLoader 1st_X , 1st_Y, grap = true
 			break;
 
 			case 1:
-				MotionCtrl->MoveToTank(shMemory->UnloaderPos[1][0],shMemory->UnloaderPos[1][1],true);
+				MotionCtrl->MoveToTank(shMemory->UnloaderPos[1][0],shMemory->UnloaderPos[1][1],true);	// UnLoader 2nd_X , 2nd_Y, grap = true
 			break;
 				
 			case 3:
-				MotionCtrl->MoveToTank(shMemory->LoaderPos[0][0],shMemory->LoaderPos[0][1],true);
+				MotionCtrl->MoveToTank(shMemory->LoaderPos[0][0],shMemory->LoaderPos[0][1],true);		// Loader 1st_X , 1st_Y, grap = true
 			break;
 
 			case 2:
-				MotionCtrl->MoveToTank(shMemory->LoaderPos[1][0],shMemory->LoaderPos[1][1],true);
+				MotionCtrl->MoveToTank(shMemory->LoaderPos[1][0],shMemory->LoaderPos[1][1],true);		// Loader 2nd_X , 2nd_Y, grap = true
 			break;
 		}
 
@@ -1331,39 +1349,39 @@ void CMotionThread::executeRun()
 			step = 1004110;
 		break;
 	case 1004110:
-		if(shMemory->numSensingCassetteInStartEndBaths < 2) // 2 미만인경우 Unloader check 와 2 이상인경우 Loader Check
+		if(shMemory->numSensingCassetteInStartEndBaths < 2) // numSensingCassetteInStartEndBaths 센서감지 횟수가 2 미만인경우(0, 1인 경우) Unloader check
 		{
 			if (Motion_Done(Exist_Check)||DemoMode)
 			{
-				if(shMemory->numCasetteInserted == 2)
+				if(shMemory->numCasetteInserted == 2)	// numCasetteInserted(카세트(Rack)개수)가 2인경우
 				{
 					shMemory->numSensingCassetteInStartEndBaths++;	// shMemory->numCasetteInserted 2이고, shMemory->numSensingCassetteInStartEndBaths 2 미만인경우
 				}
-				else
+				else	// numCasetteInserted(카세트(Rack)개수)가 1인경우
 				{
-					shMemory->numSensingCassetteInStartEndBaths = shMemory->numSensingCassetteInStartEndBaths+3;	// shMemory->numCasetteInserted 1인 경우
+					shMemory->numSensingCassetteInStartEndBaths = shMemory->numSensingCassetteInStartEndBaths+3;	// shMemory->numCasetteInserted 1인 경우 바로 Loader로 넘어가기 위해서 3을 입력. (0,1 = UnLoader Check, 2,3 = Loader Check)
 				}
 
 				step = 1000000;
 			}
 			else
 			{
-				step = 1005000;
+				step = 1005000;		// Release 카세트(카세트를 재자리에 놓기 위해)
 				shMemory->UnloaderPosExistError = true;				
 			}
 		}
-		else
+		else		// numSensingCassetteInStartEndBaths 센서감지 횟수가 와 2 이상인경우 Loader Check
 		{
 			if (!Motion_Done(Exist_Check)||DemoMode)
 			{
 
 				if(shMemory->numSensingCassetteInStartEndBaths > 2)
 				{
-					step = 2000;	// shMemory->numSensingCassetteInStartEndBaths 3인경우
+					step = 2000;	// shMemory->numSensingCassetteInStartEndBaths 3인경우(마지막 Loader Check가 끝난 상황) -> Recipe대로 동작 시작.
 				}
 				else
 				{
-					step = 1005000; // shMemory->numSensingCassetteInStartEndBaths 2인경우
+					step = 1005000; // shMemory->numSensingCassetteInStartEndBaths 2인경우 -> Release 카세트(카세트를 재자리에 놓기 위해)
 				}
 			}
 			else
@@ -1387,7 +1405,7 @@ void CMotionThread::executeRun()
 		if(Motion_Done())
 			step = 1006000;
 		break;
-	case 1006000:
+	case 1006000:		// 카세트를 원래 위치에 놓기.
 
 		switch(shMemory->numSensingCassetteInStartEndBaths)
 		{
@@ -1479,7 +1497,8 @@ void CMotionThread::executeRun()
 	//	break;
 	//case 1010100:
 	//	break;
-
+	
+	// Start Run
 	case 1: 
 		MotionCtrl->UpTransRobot(0);
 		orgCnt = 0;
@@ -1571,11 +1590,13 @@ void CMotionThread::executeRun()
 
 			CasMgr->GetCassete(0)->stage = CasMgr->GetCassete(0)->stage - 1;
 			CasMgr->GetCassete(0)->Step = CasMgr->rcps->receipes[CasMgr->GetCassete(0)->stage].step;
+			CasMgr->GetCassete(0)->bIsShutdownContinueStart = true;
 
 			if(CasMgr->no_cassete > 1)
 			{
 				CasMgr->GetCassete(1)->stage = CasMgr->GetCassete(1)->stage - 1;
 				CasMgr->GetCassete(1)->Step = CasMgr->rcps->receipes[CasMgr->GetCassete(1)->stage].step;
+				CasMgr->GetCassete(1)->bIsShutdownContinueStart = true;
 			}
 
 			bIsShutdownContinueStart = false;
@@ -1615,7 +1636,7 @@ void CMotionThread::executeRun()
 
 				SharedMem::Instance()->bIsUpdateCasseteLocationState = true; // startpos 2 일 경우, Rack 2 번이 startpos1 위치에 잠깐 Draw 되므로, 2번 Rack Load 시, Draw하지 않도록 함 
 
-				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis] );
+				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,shMemory->LoaderPos[0][0],shMemory->LoaderPos[0][1] );
 
 				log->WriteLog(CLogManager::Thread, logTxt);
 
@@ -1647,6 +1668,12 @@ void CMotionThread::executeRun()
 		break;
 		
 	case 20000:
+		cassetteStageIndex = (CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2;
+		if(cassetteStageIndex < 0)
+		{
+			cassetteStageIndex = 0;
+			throw CMtException(CMtException::Thread,"Error.(Cassette stage index is Fail)");
+		}
 // 		if (CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage == 1)
 // 		{
 // 			if (CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->startpos == 1)
@@ -1661,14 +1688,16 @@ void CMotionThread::executeRun()
 // 		} 
 // 		else
 // 		{
+		logTxt.Format(_T("Stage: %d"),(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage));
+
 
 		if( SharedMem::Instance()->numCasetteInserted == 2 && SharedMem::Instance()->GetRunningInfo()->NumCassete == 1 ) // 2개 이어실행 하기 중, 2번 Rack 처음 시작하기 전에 1번 Rack이 끝난경우, Start Position에 Grap 하지 않는 현상 수정 
 		{
 			if( casIndex == 0 && !SharedMem::Instance()->bIsContinueSecondRackStart ) // 이어실행 하기거 아닌경우
 			{
-				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis] );
+				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis] );
 				log->WriteLog(CLogManager::Thread, logTxt);
-				MotionCtrl->MoveToTank(rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis],true);
+				MotionCtrl->MoveToTank(rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis],true);
 
 				step = 20100;
 			}
@@ -1692,17 +1721,18 @@ void CMotionThread::executeRun()
 		{
 			if( casIndex == 0 && !SharedMem::Instance()->bIsContinueFirstRackStart ) // 이어실행 하기거 아닌경우
 			{
-				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis] );
+				//logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis] );
+				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)].Pos[Y_Axis] );
 				log->WriteLog(CLogManager::Thread, logTxt);
-				MotionCtrl->MoveToTank(rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis],true);
+				MotionCtrl->MoveToTank(rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis],true);
 
 				step = 20100;
 			}
 			else if( casIndex == 1 && !SharedMem::Instance()->bIsContinueSecondRackStart )
 			{
-				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis] );
+				logTxt.Format(_T("Cassette No.%d Get at Stage %d,%d"), casIndex+1,rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis] );
 				log->WriteLog(CLogManager::Thread, logTxt);
-				MotionCtrl->MoveToTank(rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis],true);
+				MotionCtrl->MoveToTank(rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis],true);
 
 				step = 20100;
 			}
@@ -1789,7 +1819,13 @@ void CMotionThread::executeRun()
 		} 
 		else
 		{
-		MotionCtrl->GrabCassete(rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[X_Axis],rcp.receipes[(CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2].Pos[Y_Axis]);
+			cassetteStageIndex = (CasMgr-> casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->stage)-2;
+			if(cassetteStageIndex < 0)
+			{
+				cassetteStageIndex = 0;
+				throw CMtException(CMtException::Thread,"Error.(Cassette stage index is Fail)");
+			}
+			MotionCtrl->GrabCassete(rcp.receipes[cassetteStageIndex].Pos[X_Axis],rcp.receipes[cassetteStageIndex].Pos[Y_Axis]);
 		}
 		step = 22100;
 		break;
@@ -2122,7 +2158,7 @@ void CMotionThread::executeRun()
 		break;
 	case 52000:
 		MotionCtrl->UpTransRobot(0);
-		CasMgr->casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->StartWaitTime();
+		CasMgr->casseteset.GetAt(CasMgr->casseteset.FindIndex(casIndex))->StartWaitTime();	// wait 시간관련 부분!! 중요!
 		step = 52100;
 		break;
 	case 52100:
@@ -3070,14 +3106,14 @@ bool CMotionThread::selectContinue(bool cont)
 void CMotionThread::OpenWaterSol()
 {
 	MotionCtrl->OperSol(1,6,true);
-	MotionCtrl->OperSol(1,7,true);
+	//MotionCtrl->OperSol(1,7,true);
 }
 
 
 void CMotionThread::CloseWaterSol()
 {
 	MotionCtrl->OperSol(1,6,false);
-	MotionCtrl->OperSol(1,7,false);
+	//MotionCtrl->OperSol(1,7,false);
 }
 
 void CMotionThread::throwException(int type, string str)

@@ -53,13 +53,13 @@ int CInfoWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	pFont_ = new CFont();
 	ASSERT(pFont_);
 	if(theApp.LanguageSelect == CHN){
-		pFont_->CreateFont( 25, 22, 0, FW_BOLD,
-			FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		pFont_->CreateFont( 25, 22, 0, 0, FW_BOLD,
+			FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 			DEFAULT_QUALITY,DEFAULT_PITCH, _T("SimSun") );
 	}
 	else if( theApp.LanguageSelect == ENG){
-		pFont_->CreateFont( 15, 10, 0, FW_EXTRABOLD,
-			FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		pFont_->CreateFont( 16, 11, 0, 0, FW_EXTRABOLD,
+			FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 			DEFAULT_QUALITY,DEFAULT_PITCH, _T("Arial") );
 	}
 
@@ -105,7 +105,7 @@ void CInfoWnd::DrawRecipeLayoutName()
 	double topBottomMargin = 10;
 
 	double leftRightMargin = 20;
-	double contentsLeftMargin = 20;
+	double contentsLeftMargin = 22;
 
 	double lineMargin = 0;
 

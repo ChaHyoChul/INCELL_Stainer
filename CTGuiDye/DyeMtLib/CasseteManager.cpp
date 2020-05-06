@@ -149,7 +149,18 @@ int CCasseteManager::DoNextCassete()
 		{
 			int Interval = 0;
 
-			if(SharedMem::Instance()->CassetteStepInterval > 0)
+			if(SharedMem::Instance()->bIsContinueFirstRackStart)	// 첫번째 렉이 차례이면...(하지만 이미 위쪽 if(	casseteset.GetAt(casseteset.FindIndex(0))->DoNextStep()) 에서 걸러졌기 때문에 의미없지만 혹시 모를 불상사를 막기 위해 넣어둠)
+			{
+				return 0;
+			}
+			else if( !SharedMem::Instance()->bIsContinueFirstRackStart && SharedMem::Instance()->bIsContinueSecondRackStart )		// 첫번째 렉이 완료되었고, 두번째 렉 차례이면,
+			{
+				if( (casseteset.GetAt(casseteset.FindIndex(i-1))->Step > casseteset.GetAt(casseteset.FindIndex(i))->Step) && casseteset.GetAt(casseteset.FindIndex(i))->DoNextStep())
+				{
+					return i;	// 이어실행하기 중 next Stage부터 실행할 경우가있어서, 첫번째 렉의 Step이 두번째 렉의 Step보다 크기만하면 충돌나지 않으므로 전에 실행하다 멈춘 렉부터 이어실행한다. 
+				}		
+			}
+			else if(SharedMem::Instance()->CassetteStepInterval > 0)
 			{
 				Interval = SharedMem::Instance()->CassetteStepInterval;
 			}
@@ -248,9 +259,16 @@ void CCasseteManager::readCasseteInfo()
 				AddCassete(DBtemp);				
 				}
 			}
-		}
-		
-	}	
+			else
+			{
+				OutputDebugString(L"readCasseteInfo Fail+2");
+			}
+		}	
+	}
+	else
+	{
+		OutputDebugString(L"readCasseteInfo Fail+1");
+	}
 }
 
 void CCasseteManager::deleteCasseteInfo(int index)

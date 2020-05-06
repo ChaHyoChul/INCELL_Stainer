@@ -35,8 +35,7 @@ CSetupRecipeDlg::CSetupRecipeDlg(CWnd* pParent /*=NULL*/)
 
 	pSetupRecipeWnd_ = NULL;
 	m_pRNumKey_ = NULL;
-	m_pRecipeMgr = new CReceipeMgr;
-	m_pRecipeMgr->InitReceipeMgr();	
+	m_pRecipeMgr = theApp.m_pRecipeMgr;	
 	m_shmem = SharedMem::Instance();
 }
 
@@ -47,7 +46,7 @@ CSetupRecipeDlg::~CSetupRecipeDlg()
 	::DeleteCriticalSection( &RecipeDlgSync );
 	::DeleteCriticalSection( &RecipeLoadSync );
 	::DeleteCriticalSection( &RecipeSelectSync );
-	delete m_pRecipeMgr;
+	//delete m_pRecipeMgr;
 }
 
 void CSetupRecipeDlg::DoDataExchange(CDataExchange* pDX)
@@ -110,9 +109,14 @@ BOOL CSetupRecipeDlg::OnInitDialog()
 	InitFont();
 	InsertHeaderItemData();
 	initRcpWnd();	
+
 	RecipeComboUpdate();
-	initStageDraw();
-	pSetupRecipeWnd_->StageNumber();
+	theApp.ConvertLayout();
+	::SendMessage(GetParent()->GetSafeHwnd(), WM_SPLASH, 0, 0);
+	//initStageDraw();
+	//LayoutNameUpdate();
+	//pSetupRecipeWnd_->StageNumber();
+
 
 
 //	initRecipe(theApp.strRcp);
@@ -249,15 +253,25 @@ void CSetupRecipeDlg::InsertHeaderItemData()
 	m_List_Recipe.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 17,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("돋음")); 
+	hNewFont=CreateFont( 17,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_Recipe.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
+	/*
 	m_List_Recipe.InsertColumn(0,_T("Step"),LVCFMT_CENTER,55,-1);
 	m_List_Recipe.InsertColumn(1,_T("Stage"),LVCFMT_CENTER,58,-1);
 	m_List_Recipe.InsertColumn(2,_T("Work Type"),LVCFMT_CENTER,140,-1);
 	m_List_Recipe.InsertColumn(3,_T("Work"),LVCFMT_CENTER,80,-1);
 	m_List_Recipe.InsertColumn(4,_T("Unit"),LVCFMT_CENTER,80,-1);
 	m_List_Recipe.InsertColumn(5, _T("Display"),LVCFMT_CENTER,80,-1);
+	*/
+
+	m_List_Recipe.InsertColumn(0,_T("Step"),LVCFMT_CENTER,55,-1);
+	m_List_Recipe.InsertColumn(1,_T("Stage"),LVCFMT_CENTER,65,-1);
+	m_List_Recipe.InsertColumn(2,_T("Solution"),LVCFMT_CENTER,110,-1);
+	m_List_Recipe.InsertColumn(3,_T("Work Type"),LVCFMT_CENTER,125,-1);
+	m_List_Recipe.InsertColumn(4,_T("Work"),LVCFMT_CENTER,60,-1);
+	m_List_Recipe.InsertColumn(5,_T("Unit"),LVCFMT_CENTER,60,-1);
+	m_List_Recipe.InsertColumn(6, _T("Display"),LVCFMT_CENTER,60,-1);
 
 	m_Combo_work.AddString(_T("DipAndOut"));
 	m_Combo_work.AddString(_T("Gauze"));
@@ -306,6 +320,15 @@ void CSetupRecipeDlg::OnNMDblclkListRecipe(NMHDR *pNMHDR, LRESULT *pResult)
 	{
 		CRect rect;
 
+		if(RSavedSubItem == 0){
+			m_List_Recipe.GetSubItemRect(RSavedItem, RSavedSubItem, LVIR_BOUNDS, rect);
+			m_List_Recipe.ClientToScreen(rect);
+			this->ScreenToClient(rect);
+			GetDlgItem(IDC_EDIT_EDIT)->SetWindowText(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem));
+			GetDlgItem(IDC_EDIT_EDIT)->SetWindowPos(NULL, rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top, SWP_SHOWWINDOW);
+			GetDlgItem(IDC_EDIT_EDIT)->SetFocus();
+			RecipeNumKeyPad();
+		}
 		if(RSavedSubItem == 1){
 			m_List_Recipe.GetSubItemRect(RSavedItem, RSavedSubItem, LVIR_BOUNDS, rect);
 			m_List_Recipe.ClientToScreen(rect);
@@ -315,7 +338,7 @@ void CSetupRecipeDlg::OnNMDblclkListRecipe(NMHDR *pNMHDR, LRESULT *pResult)
 			GetDlgItem(IDC_EDIT_EDIT)->SetFocus();
 			RecipeNumKeyPad();
 		}
-		if(RSavedSubItem == 2){
+		if(RSavedSubItem == 3){
 			m_List_Recipe.GetSubItemRect(RSavedItem, RSavedSubItem, LVIR_BOUNDS, rect);
 			m_List_Recipe.ClientToScreen(rect);
 			this->ScreenToClient(rect);			
@@ -323,18 +346,18 @@ void CSetupRecipeDlg::OnNMDblclkListRecipe(NMHDR *pNMHDR, LRESULT *pResult)
 			GetDlgItem(IDC_COMBO_WORK)->SetWindowPos(NULL, rect.left, rect.top, rect.right-rect.left, 200, SWP_SHOWWINDOW);
 			GetDlgItem(IDC_COMBO_WORK)->SetFocus();			
 		}
-		if(RSavedSubItem == 3){
+		if(RSavedSubItem == 4){
 			m_List_Recipe.GetSubItemRect(RSavedItem, RSavedSubItem, LVIR_BOUNDS, rect);
 			m_List_Recipe.ClientToScreen(rect);
 			this->ScreenToClient(rect);
 			GetDlgItem(IDC_EDIT_EDIT)->SetWindowText(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem));
 			GetDlgItem(IDC_EDIT_EDIT)->SetWindowPos(NULL, rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top, SWP_SHOWWINDOW);
 			GetDlgItem(IDC_EDIT_EDIT)->SetFocus();
-			if(m_List_Recipe.GetItemText(RSavedItem, 4) != _T("")){
+			if(m_List_Recipe.GetItemText(RSavedItem, 5) != _T("")){
 			RecipeNumKeyPad();
 			}
 		}
-		if(RSavedSubItem == 5){
+		if(RSavedSubItem == 6){
 			m_List_Recipe.GetSubItemRect(RSavedItem, RSavedSubItem, LVIR_BOUNDS, rect);
 			m_List_Recipe.ClientToScreen(rect);
 			this->ScreenToClient(rect);			
@@ -408,7 +431,7 @@ void CSetupRecipeDlg::OnBnClickedButtonNew()
 
 	GetDlgItem(IDC_BUTTON_RECIPESELECT)->SetWindowTextW(_T(""));
 
-	GetDlgItem(IDC_STATIC_MATCHEDLAYOUT)->SetWindowTextW(_T(""));
+	GetDlgItem(IDC_STATIC_MATCHEDLAYOUT)->SetWindowTextW(theApp.strLay);
 
 	//CVirtualKeyBoardDlg dlg;
 
@@ -434,25 +457,74 @@ void CSetupRecipeDlg::OnBnClickedButtonStadd()
 	int Step;
 	int nItem;
 	int nCount = m_List_Recipe.GetItemCount();
+	bool isInsertStep = false;
 
-	if(nCount != 0){
-
-		for(nItem=0; nItem<nCount; nItem++){
+	// 1. if List_Recrope has no items, insert Default item( = InsertItem(0, _T("1")) )
+	if(nCount == 0)
+	{
+		m_List_Recipe.InsertItem(0, _T("1"));
+	}
+	// 2. if item is selected, insert item to next the selected item.
+	else
+	{
+		for(nItem=0; nItem<nCount; nItem++)
+		{
 			str = m_List_Recipe.GetItemText(nItem, 0);
 			Step = _wtoi(str);
-			StepStr.Format(_T("%d"), Step+1);		
+			StepStr.Format(_T("%d"), Step+1);
+
+			
+			if(isInsertStep)
+			{
+				m_List_Recipe.SetItemText(nItem,0,StepStr);
+			}
+			
+			if(LVIS_SELECTED == m_List_Recipe.GetItemState(nItem, LVIS_SELECTED))
+			{
+				m_List_Recipe.InsertItem(nItem+1, StepStr);
+				nItem += 1;
+				nCount += 1;
+				isInsertStep = true;
+			}
 		}
-		m_List_Recipe.InsertItem(nItem+1, StepStr);
+
+		if( !isInsertStep )
+			m_List_Recipe.InsertItem(nItem+1, StepStr);
 	}
 }
 
 void CSetupRecipeDlg::OnBnClickedButtonStgadd()
 {
+	int nCount = m_List_Recipe.GetItemCount();
+
+	// 1. if List_Recrope has no items, insert Default item( = InsertItem(0, _T("1")) )
+	if(nCount == 0)
+	{
+		m_List_Recipe.InsertItem(0, _T("1"));
+		return;
+	}
+	
+	// 2. if item is selected, insert item to next the selected item.
+	for(int nItem=0; nItem<nCount; nItem++)
+	{
+		if(LVIS_SELECTED == m_List_Recipe.GetItemState(nItem, LVIS_SELECTED))
+		{
+			CString str;
+
+			str = m_List_Recipe.GetItemText(nItem, 0);
+
+			m_List_Recipe.InsertItem(nItem+1, str);
+
+			return;
+		}
+	}
+
+	// 3. if item is not selected, insert item last of List. 
 	CString str;
 
-	str = m_List_Recipe.GetItemText(RSavedItem, 0);
+	str = m_List_Recipe.GetItemText(nCount - 1, 0);
 
-	m_List_Recipe.InsertItem(RSavedItem+1, str);
+	m_List_Recipe.InsertItem(nCount, str);
 }
 
 void CSetupRecipeDlg::OnBnClickedButtonDelete()
@@ -460,16 +532,60 @@ void CSetupRecipeDlg::OnBnClickedButtonDelete()
 	::EnterCriticalSection(&RecipeDlgSync);
 
 	int Message;
+	int selectedItem = m_List_Recipe.GetNextItem(-1, LVNI_SELECTED);
+	int selectedStep = 0;
+	int stepStartItem = -1;
+	int selectStepTotalCount = 0;
 	CString str, mStr, stgStr;
 
 	int nCount = m_List_Recipe.GetItemCount();
 
-	str = m_List_Recipe.GetItemText(RSavedItem, 0);
-	stgStr = m_List_Recipe.GetItemText(RSavedItem, 1);
+	str = m_List_Recipe.GetItemText(selectedItem, 0);
+	stgStr = m_List_Recipe.GetItemText(selectedItem, 1);
+	selectedStep = _wtoi(str);
 	mStr.Format(_T("(Y) : Step Delete\n(N) : Stage Delete\nCancel : Delete Cancel\nSelected STEP : %s"), str);
 	Message = AfxMessageBox(mStr, MB_YESNOCANCEL | MB_ICONQUESTION | MB_DEFBUTTON3 );
 
-	if(Message == IDYES){
+	if(Message == IDYES)
+	{
+		// 1. Select된 Step과 같은 Step번호를 가진 itemIndex를 찾아낸다.
+		for(int nItem = 0; nItem < nCount; nItem++)
+		{
+			CString strItemStep = m_List_Recipe.GetItemText(nItem, 0);
+			int itemStep = _wtoi(strItemStep);
+
+			if(selectedStep == itemStep )
+			{
+				if(stepStartItem == -1)
+				{
+					stepStartItem = nItem;
+				}
+				selectStepTotalCount++;
+			}
+		}
+		// 2. Select된 Step의 Item을 지운다.
+		for(int count = 0; count < selectStepTotalCount; count++)
+		{
+			// 2-2. stepStartItem번의 Item만 지우면 다음 Item이 올라오기때문에 stepStartItem번의 Item만 지운다.
+			m_List_Recipe.DeleteItem(stepStartItem);
+		}
+
+		// 3. Step을 재정렬한다.
+		nCount = m_List_Recipe.GetItemCount();
+		for(int nItem = stepStartItem; nItem < nCount ; nItem++)
+		{
+			CString strItemStep = m_List_Recipe.GetItemText(nItem, 0);
+			int itemStep = _wtoi(strItemStep) - 1;
+			if(itemStep < 0)
+			{
+				break;
+			}
+			strItemStep.Format(_T("%d"), itemStep);
+			m_List_Recipe.SetItemText(nItem, 0, strItemStep);
+
+		}
+
+		/*
 		for(int nItem=0; nItem<nCount; nItem++)
 		{
 			DeleteItemListCtrl(str);
@@ -585,6 +701,7 @@ void CSetupRecipeDlg::OnBnClickedButtonDelete()
 			}		
 		}
 		StageItemUpdate();
+		*/
 	}
 	else if(Message == IDNO){
 		m_List_Recipe.DeleteItem(RSavedItem);
@@ -622,6 +739,86 @@ void CSetupRecipeDlg::StageItemUpdate()
 void CSetupRecipeDlg::OnBnClickedButtonSave()
 {
 	::EnterCriticalSection(&RecipeDlgSync);
+	
+	//------------------------------------------------------------------------
+	// 예외처리 부분.
+	// Check Recipe Steps to One by One.
+	int iCount = m_List_Recipe.GetItemCount();
+	int iStep, preStep = 1;
+	int wrongItem, wrongStep;
+	CString strStep = _T("");
+	CString strStage = _T("");
+	CString strWork = _T("");
+	bool isStepRight = true, isStageRight = true, isWorkRight = true;
+
+	for(int iItem = 0; iItem < iCount; iItem++)
+	{
+		// 1. Check Step
+		strStep = m_List_Recipe.GetItemText(iItem, 0);
+		if(strStep == _T(""))
+		{
+			isStepRight = false;
+			wrongItem = iItem +1;
+			break;
+		}
+
+
+		iStep = _wtoi(strStep);
+		if( (preStep == iStep) || 
+			(preStep + 1 == iStep))
+		{
+			preStep = iStep;
+		}
+		else
+		{
+			isStepRight = false;
+			wrongItem = iItem + 1;
+			wrongStep = iStep;
+			break;
+		}
+		
+		// 2. Check Stage
+		strStage = m_List_Recipe.GetItemText(iItem, 1);
+		if(strStage == _T(""))
+		{
+			isStageRight = false;
+			wrongItem = iItem +1;
+			break;
+		}
+
+
+		// 3. Check WorkType
+		strWork = m_List_Recipe.GetItemText(iItem, 4);
+		if(strWork == _T(""))
+		{
+			if( m_List_Recipe.GetItemText(iItem, 3) == _T("Finish"))
+				break;
+
+			isWorkRight = false;
+			wrongItem = iItem +1;
+			break;
+		}
+	}
+
+	if(!isStepRight || !isStageRight || !isWorkRight)
+	{
+		CMessageDlg dlg;
+		CString steMessage;
+		if(!isStepRight)
+			steMessage.Format(_T("Step is Wrong. Check %d line to %s Step."), wrongItem, strStep);
+		else if(!isStageRight)
+			steMessage.Format(_T("Stage is Wrong. Check %d line."), wrongItem);
+		else if(!isWorkRight)
+			steMessage.Format(_T("Work is Wrong. Check %d line."), wrongItem);
+
+		theApp.Message = steMessage;
+		dlg.DoModal();
+
+		::LeaveCriticalSection(&RecipeDlgSync);
+		return;
+	}
+	//---------------------------------------------------------------------------
+
 
 	CSaveRecipeDlg SaveRecipeDlg;
 
@@ -651,30 +848,36 @@ void CSetupRecipeDlg::OnBnClickedButtonSave()
 
 		m_pRecipeMgr->GetMatchedLayoutName(&tempStr, RecipeStr);
 
+
+		// 1. 해당 Recipe이름에 Match되는 Layout이 있을 때(Recipe이름이 이미 DB에 저장되어 있는 경우)
 		if(tempStr != _T("") )
 		{
 			MessageYNExDlg.m_StrMessageYNEx = _T("Recipe name is already used.\nDo you want to overwrite the recipe?");
 			//theApp.Message = _T("Recipe name is already used.\nDo you want to overwrite the recipe?");
 			int retMessageYNExDlg = MessageYNExDlg.DoModal();
+			
 
+			// 1-1. 덮어쓰기를 하겠다.
 			if(retMessageYNExDlg == IDOK)
 			{
-				if(RecipeStr == _T("")){
+				// 1-1-1. Recipe이름을 입력 안했을 경우.
+				if(RecipeStr.Trim() == _T("")){
 					theApp.Message = _T("You Should to input for Recipe Name.");
 					dlg.DoModal();
 				}
+				// 1-1-2. Recipe이름이 입력된 경우.
 				else{
-					theApp.RecipeName = RecipeStr;
+					theApp.strRcp = RecipeStr;
 
 					for(int x=0; x<count; x++){
 						Ststr = m_List_Recipe.GetItemText(x, 0);   // Listctrl Step str
 						Rstep = _wtoi(Ststr);
 						Sgstr = m_List_Recipe.GetItemText(x, 1);   // Listctrl Stage str 
 						Rstage = _wtoi(Sgstr);
-						tstr = m_List_Recipe.GetItemText(x, 2);    // Listctrl unit str
-						numStr = m_List_Recipe.GetItemText(x, 3);  // Listctrl Time of Number str
+						tstr = m_List_Recipe.GetItemText(x, 3);    // Listctrl unit str
+						numStr = m_List_Recipe.GetItemText(x, 4);  // Listctrl Time of Number str
 						Rnumber = _wtoi(numStr);
-						displayStr = m_List_Recipe.GetItemText(x, 5);
+						displayStr = m_List_Recipe.GetItemText(x, 6);
 
 						Recipes[x].step = Rstep;
 						Recipes[x].stage = x+1;
@@ -794,6 +997,8 @@ void CSetupRecipeDlg::OnBnClickedButtonSave()
 					}
 					m_shmem->smRcp->SetReceipes(Recipes, count);
 					//m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr);
+					
+
 
 					CString tempLayoutName1 = _T("");
 					CString tempLayoutName2 = _T("");
@@ -804,11 +1009,32 @@ void CSetupRecipeDlg::OnBnClickedButtonSave()
 
 					if(tempLayoutName1 == _T("") ) 	//새로운 Recipe 추가인경우 (레시피 레이아웃 이름이 없는경우) // Layout 이름이 Null인경우가 가능한지 확인 필요
 					{
-						CString tempLayoutName2 = _T("");
+						//CString tempLayoutName2 = _T("");
 					
-						theApp.m_pLayoutMgr->ReadLayoutNameFromLayoutMgr(&tempLayoutName2, 0);
+						//theApp.m_pLayoutMgr->ReadLayoutNameFromLayoutMgr(&tempLayoutName2, 0);
 
-						m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr,tempLayoutName2);
+						if(theApp.strLay != _T(""))		// 현재 염색기에서 쓰이는 Layout이 있는 경우.
+						{
+							tempLayoutName2 = theApp.strLay;
+						}
+						else	// 현재 염색기에서 쓰이는 Layout이 없는 경우.(Layout 삭제로 인하여)
+						{
+							CString  pLayouts[20];
+							theApp.m_pLayoutMgr->GetNameList(pLayouts, 20);
+
+							if(pLayouts[0] != _T(""))
+							{
+								tempLayoutName2 = pLayouts[0];
+							}
+							else
+							{
+								tempLayoutName2 =_T("");
+							}
+						}
+						
+						m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr, tempLayoutName2);
+						//m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr);
+						//m_pRecipeMgr->ChangeMatchedLayout(RecipeStr, tempLayoutName2);
 					}
 					else	//기존 Recipe 수정인경우 (레시피 레이아웃 이름이 있는경우)
 					{
@@ -831,24 +1057,27 @@ void CSetupRecipeDlg::OnBnClickedButtonSave()
 
 			}
 		}
+		// 2. 해당 Recipe이름에 Match되는 Layout이 없을 때(신규 Recipe 저장)
 		else
 		{
-			if(RecipeStr == _T("")){
+			// 2-1. Recipe이름을 입력 안했을 경우.
+			if(RecipeStr.Trim() == _T("")){
 				theApp.Message = _T("You Should to input for Recipe Name.");
 				dlg.DoModal();
 			}
+			// 2-2. Recipe이름이 입력된 경우
 			else{
-				theApp.RecipeName = RecipeStr;
+				theApp.strRcp = RecipeStr;
 
 				for(int x=0; x<count; x++){
 					Ststr = m_List_Recipe.GetItemText(x, 0);   // Listctrl Step str
 					Rstep = _wtoi(Ststr);
 					Sgstr = m_List_Recipe.GetItemText(x, 1);   // Listctrl Stage str 
 					Rstage = _wtoi(Sgstr);
-					tstr = m_List_Recipe.GetItemText(x, 2);    // Listctrl unit str
-					numStr = m_List_Recipe.GetItemText(x, 3);  // Listctrl Time of Number str
+					tstr = m_List_Recipe.GetItemText(x, 3);    // Listctrl unit str
+					numStr = m_List_Recipe.GetItemText(x, 4);  // Listctrl Time of Number str
 					Rnumber = _wtoi(numStr);
-					displayStr = m_List_Recipe.GetItemText(x, 5);
+					displayStr = m_List_Recipe.GetItemText(x, 6);
 
 					Recipes[x].step = Rstep;
 					Recipes[x].stage = x+1;
@@ -978,9 +1207,28 @@ void CSetupRecipeDlg::OnBnClickedButtonSave()
 
 				if(tempLayoutName1 == _T("") ) 	//새로운 Recipe 추가인경우 (레시피 레이아웃 이름이 없는경우) // Layout 이름이 Null인경우가 가능한지 확인 필요
 				{
-					theApp.m_pLayoutMgr->ReadLayoutNameFromLayoutMgr(&tempLayoutName2, 0);
+					if(theApp.strLay != _T(""))		// 현재 염색기에서 쓰이는 Layout이 있는 경우.
+					{
+						tempLayoutName2 = theApp.strLay;
+					}
+					else	// 현재 염색기에서 쓰이는 Layout이 없는 경우.(Layout 삭제로 인하여)
+					{
+						CString  pLayouts[20];
+						theApp.m_pLayoutMgr->GetNameList(pLayouts, 20);
+
+						if(pLayouts[0] != _T(""))
+						{
+							tempLayoutName2 = pLayouts[0];
+						}
+						else
+						{
+							tempLayoutName2 =_T("");
+						}
+					}
 
 					m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr,tempLayoutName2);
+					//m_pRecipeMgr->WriteReceipe(*m_shmem->smRcp, RecipeStr);
+					//m_pRecipeMgr->ChangeMatchedLayout(RecipeStr, tempLayoutName2);
 				}
 				else	//기존 Recipe 수정인경우 (레시피 레이아웃 이름이 있는경우)
 				{
@@ -1087,12 +1335,17 @@ LRESULT CSetupRecipeDlg::OnRNumpad(WPARAM wparam, LPARAM lparam)
 {
 	UpdateData(TRUE);
 
-	if(RSavedSubItem == 1){
-		m_List_Recipe.SetItemText( RSavedItem, 1, m_pRNumKey_->RStr);
+	if(RSavedSubItem == 0){
+		m_List_Recipe.SetItemText( RSavedItem, 0, m_pRNumKey_->RStr);
 		GetDlgItem(IDC_EDIT_EDIT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
 	}
-	else if(RSavedSubItem == 3){
-		m_List_Recipe.SetItemText( RSavedItem, 3, m_pRNumKey_->RStr);
+	else if(RSavedSubItem == 1){
+		m_List_Recipe.SetItemText( RSavedItem, 1, m_pRNumKey_->RStr);
+		ConvertStagetoSolution(RSavedItem);
+		GetDlgItem(IDC_EDIT_EDIT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
+	}
+	else if(RSavedSubItem == 4){
+		m_List_Recipe.SetItemText( RSavedItem, 4, m_pRNumKey_->RStr);
 		GetDlgItem(IDC_EDIT_EDIT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
 	}
 	UpdateData(FALSE);
@@ -1112,27 +1365,27 @@ void CSetupRecipeDlg::OnCbnSelchangeComboWork()
 	CString str;
 
 	m_Combo_work.GetLBText(m_Combo_work.GetCurSel(), str);
-	m_List_Recipe.SetItemText(RSavedItem, 2, str);
+	m_List_Recipe.SetItemText(RSavedItem, 3, str);
 	GetDlgItem(IDC_COMBO_WORK)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);	
 	if(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem) == _T("DipAndOut"))
 	{
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T("times"));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T("times"));
 	}
 	else if(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem) == _T("Gauze"))
 	{
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T("times"));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T("times"));
 	}
 	else if(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem) == _T("Dips")){
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T("sec"));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T("sec"));
 	}
 	else if(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem) == _T("Wait")){
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T("sec"));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T("sec"));
 	}
 	else if(m_List_Recipe.GetItemText(RSavedItem, RSavedSubItem) == _T("LoadDip")){
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T("times"));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T("times"));
 	}
 	else{
-		m_List_Recipe.SetItemText(RSavedItem, 4, _T(""));
+		m_List_Recipe.SetItemText(RSavedItem, 5, _T(""));
 	}
 }
 
@@ -1141,7 +1394,7 @@ void CSetupRecipeDlg::OnCbnSelchangeComboDisplay()
 	CString str;
 
 	m_Combo_Display.GetLBText(m_Combo_Display.GetCurSel(), str);
-	m_List_Recipe.SetItemText(RSavedItem, 5, str);
+	m_List_Recipe.SetItemText(RSavedItem, 6, str);
 	GetDlgItem(IDC_COMBO_DISPLAY)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
 }
 
@@ -1179,7 +1432,7 @@ void CSetupRecipeDlg::RecipeComboUpdate()       // Setup Recipe combobox update
 	//delete [] pSRcpName;
 
 	if(theApp.RcpNameIndex_ == 1){
-		m_Combo_SRecipe.SetWindowText(theApp.RecipeName);
+		m_Combo_SRecipe.SetWindowText(theApp.strRcp);
 	}
 	else{
 		m_Combo_SRecipe.SetWindowText(theApp.strRcp);
@@ -1191,19 +1444,68 @@ void CSetupRecipeDlg::RecipeNameUpdate()
 	m_Combo_SRecipe.SetWindowText(theApp.strRcp);
 	GetDlgItem(IDC_BUTTON_RECIPESELECT)->SetWindowTextW(theApp.strRcp);
 	GetDlgItem(IDC_STATIC_MATCHEDLAYOUT)->SetWindowTextW(theApp.strLay);
+	initStageDraw();
+	LayoutNameUpdate();
 }
 
 void CSetupRecipeDlg::OnBnClickedButtonRcpdel()
 {
 	::EnterCriticalSection(&RecipeDlgSync);
+	
+	CString selectedRecipeName = _T("");
+	GetDlgItem(IDC_BUTTON_RECIPESELECT)->GetWindowTextW(selectedRecipeName);
 
-	CString RcpName = theApp.strRcp;
-	m_pRecipeMgr->DeleteReceipe(RcpName);
-	m_List_Recipe.DeleteAllItems();
-	RecipeComboUpdate();
-	m_Combo_SRecipe.SetWindowText(_T(""));
-	theApp.RcpNameIndex_ = 0;
-	::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPUPDATE, 0, 0);
+	// 1. Recipe가 DB에 저장되어 있는 Recipe라면,
+	if(selectedRecipeName != _T(""))
+	{
+		CMessageYNEx MessageYNExDlg;
+		MessageYNExDlg.m_StrMessageYNEx = _T("Do you want to delete the recipe?");
+			
+		int retMessageYNExDlg = MessageYNExDlg.DoModal();
+		
+		if(retMessageYNExDlg == IDOK)
+		{
+			CString RcpName = theApp.strRcp;
+			m_pRecipeMgr->DeleteReceipe(RcpName);
+			m_List_Recipe.DeleteAllItems();
+			RecipeComboUpdate();
+
+			int buff = 20;
+			CString pSRcpName[20];
+			m_pRecipeMgr->GetNameList(pSRcpName, buff);
+			RcpName = ((buff <= 0) ? _T("") : pSRcpName[0]);
+			//theApp.RcpNameIndex_ = 0;
+			
+			CString LayoutName = _T("");
+			m_pRecipeMgr->GetMatchedLayoutName(&LayoutName, RcpName);
+			theApp.strRcp = RcpName;
+			theApp.strLay = LayoutName;
+
+			GetDlgItem(IDC_BUTTON_RECIPESELECT)->SetWindowTextW(RcpName);
+			theApp.LayNameIndex_ = 0;
+			::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 3, 0);
+			::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
+			theApp.LastRcpLayNameSave();
+			
+		}
+		else
+		{
+			::LeaveCriticalSection(&RecipeDlgSync);
+			return;
+		}
+	}
+	// 2. Recipe가 임시 작성중이 Recipe라면,(아직 DB에 저장X)
+	else
+	{
+		RecipeComboUpdate();
+		m_Combo_SRecipe.SetWindowText(_T(""));
+		//theApp.RcpNameIndex_ = 0;
+		//theApp.strRcp = _T("");
+
+		GetDlgItem(IDC_BUTTON_RECIPESELECT)->SetWindowTextW(_T(""));
+		GetDlgItem(IDC_STATIC_MATCHEDLAYOUT)->SetWindowTextW(theApp.strLay);
+		//::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPUPDATE, 0, 0);
+	}
 
 	::LeaveCriticalSection(&RecipeDlgSync);
 }
@@ -1246,7 +1548,7 @@ void CSetupRecipeDlg::RecipeLoad(CString RcpName)
 
 		TRACE(L"---2");
 
-		CString strStep, strStg, Workstr, TypeStr;
+		CString strStep, strStg, strSolution, Workstr, TypeStr;
 		int Step, Work;
 
 		m_pRecipeMgr->ReadReceipe(m_shmem->smRcp, RcpName);
@@ -1263,7 +1565,6 @@ void CSetupRecipeDlg::RecipeLoad(CString RcpName)
 
 		theApp.strRcp = RcpName;
 		theApp.strLay = tempLayoutName;
-
 
 
 		if(tempNumReceipe < 5)
@@ -1492,56 +1793,58 @@ void CSetupRecipeDlg::RecipeLoad(CString RcpName)
 				}
 			}
 
+			
+
 			TRACE(L"rType ");
 			tempDebugStr.Format(_T("%d"), (int)TempRcp.GetReceipe(index).rType);
 			TRACE(tempDebugStr);
 			TRACE(L"\n");
 
 			if(TempRcp.GetReceipe(index).rType == DipAndOut){			
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("DipAndOut"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("DipAndOut"));
 				tempDebugStr.Format(_T("RtnSetItemText 21 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T("times"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("times"));
 				tempDebugStr.Format(_T("RtnSetItemText 22 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == DipAndOut_Gauze){			
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("Gauze"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("Gauze"));
 				tempDebugStr.Format(_T("RtnSetItemText 23 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T("times"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("times"));
 				tempDebugStr.Format(_T("RtnSetItemText 24 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Dip){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("Dips"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("Dips"));
 				tempDebugStr.Format(_T("RtnSetItemText 25 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T("sec"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("sec"));
 				tempDebugStr.Format(_T("RtnSetItemText 26 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Wait){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("Wait"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("Wait"));
 				tempDebugStr.Format(_T("RtnSetItemText 27 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T("sec"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("sec"));
 				tempDebugStr.Format(_T("RtnSetItemText 28 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Load_Dip){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("LoadDip"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("LoadDip"));
 				tempDebugStr.Format(_T("RtnSetItemText 29 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T("times"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("times"));
 				tempDebugStr.Format(_T("RtnSetItemText 30 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Finish){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 2, _T("Finish"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T("Finish"));
 				tempDebugStr.Format(_T("RtnSetItemText 31 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T(""));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T(""));
 				tempDebugStr.Format(_T("RtnSetItemText 32 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
@@ -1554,33 +1857,33 @@ void CSetupRecipeDlg::RecipeLoad(CString RcpName)
 			if(TempRcp.GetReceipe(index).rType == Dip){
 				Work = TempRcp.GetReceipe(index).time/1000;
 				Workstr.Format(_T("%d"), Work);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, Workstr);
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, Workstr);
 				tempDebugStr.Format(_T("RtnSetItemText 33 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Wait){
 				Work = TempRcp.GetReceipe(index).time/1000;
 				Workstr.Format(_T("%d"), Work);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, Workstr);
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, Workstr);
 				tempDebugStr.Format(_T("RtnSetItemText 34 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == DipAndOut || TempRcp.GetReceipe(index).rType == DipAndOut_Gauze){
 				Work = TempRcp.GetReceipe(index).time;
 				Workstr.Format(_T("%d"), Work);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, Workstr);
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, Workstr);
 				tempDebugStr.Format(_T("RtnSetItemText 35 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).rType == Load_Dip){
 				Work = TempRcp.GetReceipe(index).time;
 				Workstr.Format(_T("%d"), Work);
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, Workstr);
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, Workstr);
 				tempDebugStr.Format(_T("RtnSetItemText 36 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else{
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 3, _T(""));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 4, _T(""));
 				tempDebugStr.Format(_T("RtnSetItemText 37 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}		
@@ -1591,12 +1894,12 @@ void CSetupRecipeDlg::RecipeLoad(CString RcpName)
 			TRACE(L"\n");
 
 			if(TempRcp.GetReceipe(index).display == true){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("Yes"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 6, _T("Yes"));
 				tempDebugStr.Format(_T("RtnSetItemText 38 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
 			else if(TempRcp.GetReceipe(index).display == false){
-				RtnSetItemText = m_List_Recipe.SetItemText(index, 5, _T("No"));
+				RtnSetItemText = m_List_Recipe.SetItemText(index, 6, _T("No"));
 				tempDebugStr.Format(_T("RtnSetItemText 39 %d\n"), RtnSetItemText);
 				TRACE(tempDebugStr);
 			}
@@ -1751,14 +2054,31 @@ TRACE(L"-1\n");
 		int numRecipe = 0;
 TRACE(L"-2\n");
 		m_pRecipeMgr->GetNameList(pSRcpName, &numRecipe, buff);
+		
+
+		// 0. if Recipe DB is Empty, Show Message and Leave this Method.
+		CString tempMsgStr(_T(""));
+		CMessageDlg dlg;
+		if( numRecipe <= 0 )
+		{
+			tempMsgStr.Format(_T("Recipe DB is empty.\n Please save at least one recipe."));
+			theApp.Message = tempMsgStr;
+
+			dlg.DoModal();
+			dlg.DestroyWindow();
+
+			::LeaveCriticalSection(&RecipeSelectSync);
+			RecipeSelectLock = false;
+			RecipeSelectEndTick = GetTickCount();
+
+			return;
+		}
 TRACE(L"-3\n");
 	//	::SendMessage(GetParent()->GetSafeHwnd(), WM_LAYLOAD, 0, 0);
 TRACE(L"-4\n");
 		Message = RecipeSelectDlg.DoModal();
 TRACE(L"-5\n");
-		CString tempMsgStr(_T(""));
 TRACE(L"-6\n");
-		CMessageDlg dlg;
 
 TRACE(L"-7\n");
 			if( Message == IDOK ){
@@ -1950,7 +2270,7 @@ void CSetupRecipeDlg::ExportRecipe()
 		{
 			Work = 0;
 
-			TypeStr = m_List_Recipe.GetItemText(index, 2);
+			TypeStr = m_List_Recipe.GetItemText(index, 3);
 
 			Step = m_shmem->smRcp->GetReceipe(index).step;
 
@@ -2378,6 +2698,47 @@ void CSetupRecipeDlg::ImportRecipe()
 	::LeaveCriticalSection( &FileWorkSync );
 
 }
+
+
+void CSetupRecipeDlg::LayoutNameUpdate()
+{
+	//1. List 아래의 Bath 그림.
+	pSetupRecipeWnd_->StageNumber(theApp.LayoutSol);
+	
+	//2. List 3번째 열 Solution Name을 표시.
+	CReceipe TempRcp = *m_shmem->smRcp;
+	int numRecipe = TempRcp.nReceipe;
+
+	for(int index = 0; index < numRecipe;index++)
+	{
+		ConvertStagetoSolution(index);
+	}
+}
+
+void CSetupRecipeDlg::ConvertStagetoSolution(int listIndex)
+{
+	CString strStage = m_List_Recipe.GetItemText(listIndex, 1);
+	int stageNum = _wtoi(strStage);
+	int posX = 0;
+	int posY = 0;
+
+	if( stageNum < 11)
+	{
+		posX = stageNum-1;
+		posY = 1;
+	}
+	else if(stageNum > 10)
+	{
+		posX = 20-stageNum;
+		posY = 0;
+	}
+
+	int layoutIndex = posY + (2 * posX);
+	CString strSolutionName = theApp.LayoutSol[layoutIndex];
+
+	m_List_Recipe.SetItemText(listIndex, 2, strSolutionName);
+}
+
 
 void CSetupRecipeDlg::OnBnClickedButtonImport()
 {

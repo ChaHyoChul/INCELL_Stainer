@@ -16,22 +16,21 @@ IMPLEMENT_DYNAMIC(CRecipeLayoutChangeDlg, CDialog)
 CRecipeLayoutChangeDlg::CRecipeLayoutChangeDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CRecipeLayoutChangeDlg::IDD, pParent)
 {
-	m_pRecipeMgr = new CReceipeMgr;
-	m_pRecipeMgr->InitReceipeMgr();	
+	m_pRecipeMgr = theApp.m_pRecipeMgr;	
 
 
 	m_pLayout= new CLayout;
-	m_pLayoutMgr = new CLayoutMgr();
-	m_pLayoutMgr->InitLayoutMgr();	
+	m_pLayoutMgr = theApp.m_pLayoutMgr;	
 
 	m_NumLayout = 0;
 	m_NumRecipe = 0;
 
-	RecipeListIndex = -1;
+	RecipeListIndex = -1; 
 }
 
 CRecipeLayoutChangeDlg::~CRecipeLayoutChangeDlg()
 {
+	delete m_pLayout;
 }
 
 void CRecipeLayoutChangeDlg::DoDataExchange(CDataExchange* pDX)
@@ -108,7 +107,7 @@ BOOL CRecipeLayoutChangeDlg::OnInitDialog()
 
 	RecipeListUpdate();
 
-	RecipeListIndex = getCurruntRecipeIndex() - 1;
+	RecipeListIndex = (getCurruntRecipeIndex() == -1 ? 0 : getCurruntRecipeIndex());
 
 	LayoutListUpdate();
 
@@ -146,7 +145,7 @@ void CRecipeLayoutChangeDlg::InsertHeadItemInit()
 	m_List_RecipeList.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 20,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("µ¸À½")); 
+	hNewFont=CreateFont( 20,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_RecipeList.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_RecipeList.InsertColumn(0,_T("Recipe List"),LVCFMT_CENTER,210,-1);
@@ -174,7 +173,7 @@ void CRecipeLayoutChangeDlg::InsertHeadItemInit2()
 	m_List_LayoutList.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 20,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("µ¸À½")); 
+	hNewFont=CreateFont( 20,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_LayoutList.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_LayoutList.InsertColumn(0,_T("Layout List"),LVCFMT_CENTER,210,-1);
@@ -255,32 +254,69 @@ void CRecipeLayoutChangeDlg::MatchedLayoutSelection()
 		CString matchedLayoutName = _T("");
 
 		m_pRecipeMgr->GetMatchedLayoutName( &matchedLayoutName, pRcpName[RecipeListIndex] );
-		
-		CString strLayoutID = _T("-1");
 
-		m_pLayoutMgr->ReadIDFromLayoutMgr( &strLayoutID, matchedLayoutName);
-
-		int LayoutID = _ttoi(strLayoutID);
-
-		if(LayoutID < 0)
+		if(matchedLayoutName == _T(""))
 		{
-			LayoutID = 0;
-			
 			CMessageDlg dlg;
-
 			theApp.Message = _T("There is no matched layout with selected recipe, Please choose layout.");
-
 			dlg.DoModal();		
+			LSavedItemLayout = 0;
 		}
 		else
 		{
-			LayoutListIndex = LayoutID-1;
+			int index = 0;
 
-			OnBnClickedButtonRecipelayoutchangeLayoutlistdown();
+			for(index = 0; index< m_NumLayout; index++)
+			{
+				if(pLayName[index] == matchedLayoutName )
+					break;
+			}
+			
+			if(index < m_NumLayout)
+			{
+				LSavedItemLayout = index;
+			}
+			else
+			{
+				CMessageDlg dlg;
+				theApp.Message = _T("There is no matched layout with selected recipe, Please choose layout.");
+				dlg.DoModal();		
+				LSavedItemLayout = 0;
+			}
+		}
+
+		LayoutListIndex = LSavedItemLayout;
+		m_List_LayoutList.Invalidate();
+		m_List_LayoutList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+		m_List_LayoutList.SetItemState(LSavedItemLayout, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+		m_List_LayoutList.EnsureVisible(LSavedItemLayout, FALSE);
+		m_List_LayoutList.SetFocus();
+		
+		//CString strLayoutID = _T("-1");
+
+		//m_pLayoutMgr->ReadIDFromLayoutMgr( &strLayoutID, matchedLayoutName);
+
+		//int LayoutID = _ttoi(strLayoutID);
+
+		//if(LayoutID < 0)
+		//{
+		//	LayoutID = 0;
+		//	
+		//	CMessageDlg dlg;
+
+		//	theApp.Message = _T("There is no matched layout with selected recipe, Please choose layout.");
+
+		//	dlg.DoModal();		
+		//}
+		//else
+		//{
+		//	LayoutListIndex = LayoutID;
+
+		//	OnBnClickedButtonRecipelayoutchangeLayoutlistdown();
 			//m_List_LayoutList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
 			//m_List_LayoutList.SetItemState(LayoutListIndex, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
 			//m_List_LayoutList.EnsureVisible(LayoutListIndex, FALSE);
-		}
+		//}
 }
 
 BOOL CRecipeLayoutChangeDlg::PreTranslateMessage(MSG* pMsg)
@@ -339,14 +375,39 @@ void CRecipeLayoutChangeDlg::OnNMClickListRecipelayoutchangeLayoutlist(NMHDR *pN
 
 	if(pNMView->iItem != -1)
 	{
-		LSavedItemLayout = pNMView->iItem;
-		LSavedSubitemLayout = pNMView->iSubItem;
+		CString tempStr = m_List_LayoutList.GetItemText(pNMView->iItem, 1);
+		if(tempStr != _T(""))
+		{
+			LSavedItemLayout = pNMView->iItem;
+			LSavedSubitemLayout = pNMView->iSubItem;
+		}
+		else
+		{
+			LSavedItemLayout = m_NumLayout -1;
+			//m_List_LayoutList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+			//m_List_LayoutList.SetItemState(LSavedItemLayout, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+			//m_List_LayoutList.EnsureVisible(LSavedItemLayout, FALSE);
+			//m_List_LayoutList.SetFocus();
+		}
 		LayoutListIndex = LSavedItemLayout;
-
 		m_List_LayoutList.Invalidate();
-		LayoutListIndex--;
-		OnBnClickedButtonRecipelayoutchangeLayoutlistdown();
+		m_List_LayoutList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+		m_List_LayoutList.SetItemState(LSavedItemLayout, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+		m_List_LayoutList.EnsureVisible(LSavedItemLayout, FALSE);
+		m_List_LayoutList.SetFocus();
 	}
+
+
+	//if(pNMView->iItem != -1)
+	//{
+	//	LSavedItemLayout = pNMView->iItem;
+	//	LSavedSubitemLayout = pNMView->iSubItem;
+	//	LayoutListIndex = LSavedItemLayout;
+	//
+	//	m_List_LayoutList.Invalidate();
+	//	LayoutListIndex--;
+	//	OnBnClickedButtonRecipelayoutchangeLayoutlistdown();
+	//}
 
 	*pResult = 0;
 }
@@ -359,16 +420,44 @@ void CRecipeLayoutChangeDlg::OnNMClickListRecipelayoutchangeRecipelist(NMHDR *pN
 	LSavedItemRecipe = LSavedSubitemRecipe = -1;
 //	GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
 
+	
 	if(pNMView->iItem != -1)
 	{
-		LSavedItemRecipe = pNMView->iItem;
-		LSavedSubitemRecipe = pNMView->iSubItem;
-		RecipeListIndex = LSavedItemRecipe;
+		CString tempStr = m_List_RecipeList.GetItemText(pNMView->iItem, 1);
+		if(tempStr != _T(""))
+		{
+			LSavedItemRecipe = pNMView->iItem;
+			LSavedSubitemRecipe = pNMView->iSubItem;
+		}
+		else
+		{
+			LSavedItemRecipe = m_NumRecipe -1;
+			//m_List_RecipeList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+			//m_List_RecipeList.SetItemState(LSavedItemRecipe, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+			//m_List_RecipeList.EnsureVisible(LSavedItemRecipe, FALSE);
+			//m_List_RecipeList.SetFocus();
+		}
 
+		RecipeListIndex = LSavedItemRecipe;
 		m_List_RecipeList.Invalidate();
-		RecipeListIndex--;
-		OnBnClickedButtonRecipelayoutchangeRecipelistdown();
+		m_List_RecipeList.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+		m_List_RecipeList.SetItemState(LSavedItemRecipe, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+		m_List_RecipeList.EnsureVisible(LSavedItemRecipe, FALSE);
+		m_List_RecipeList.SetFocus();
+
+		MatchedLayoutSelection();
 	}
+
+	//if(pNMView->iItem != -1)
+	//{
+	//	LSavedItemRecipe = pNMView->iItem;
+	//	LSavedSubitemRecipe = pNMView->iSubItem;
+	//	RecipeListIndex = LSavedItemRecipe;
+	//
+	//	m_List_RecipeList.Invalidate();
+	//	RecipeListIndex--;
+	//	OnBnClickedButtonRecipelayoutchangeRecipelistdown();
+	//}
 
 	*pResult = 0;
 }
@@ -399,11 +488,11 @@ void CRecipeLayoutChangeDlg::OnLvnKeydownListRecipelayoutchangeRecipelist(NMHDR 
 void CRecipeLayoutChangeDlg::OnBnClickedButtonRecipelayoutchangeRecipelistdown()
 {
 
-	if( (RecipeListIndex + 1) < MAX_RECIPE_NUM)
+	if( RecipeListIndex < MAX_RECIPE_NUM )
 	{
-		if(pRcpName[RecipeListIndex + 1] != _T(""))
+		if(pRcpName[RecipeListIndex] == _T(""))
 		{
-			RecipeListIndex++;
+			RecipeListIndex = 0;
 		}
 	}
 	
@@ -606,9 +695,15 @@ void CRecipeLayoutChangeDlg::OnNMCustomdrawListRecipelayoutchangeLayoutlist(NMHD
 
 void CRecipeLayoutChangeDlg::OnBnClickedOk()
 {
-	m_pRecipeMgr->ChangeMatchedLayout(pRcpName[RecipeListIndex], pLayName[LayoutListIndex]);
+	// COperGui2Dlg::OnRecipeLayoutChangeBtn(WPARAM wparam, LPARAM lparam) Âü°í.
+
+	//m_pRecipeMgr->ChangeMatchedLayout(pRcpName[RecipeListIndex], pLayName[LayoutListIndex]);
+	//CReceipe* rcp = CReceipe::Instance();
+	//m_pRecipeMgr->ReadReceipe(rcp, pRcpName[RecipeListIndex]);
+	//m_pRecipeMgr->WriteReceipe(*rcp, pRcpName[RecipeListIndex], pLayName[LayoutListIndex]);
 
 	theApp.strRcp = pRcpName[RecipeListIndex];
+	theApp.strLay = pLayName[LayoutListIndex];
 
 	OnOK();
 

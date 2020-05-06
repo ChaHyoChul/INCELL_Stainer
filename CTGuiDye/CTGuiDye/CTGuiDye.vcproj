@@ -749,11 +749,11 @@
 				>
 			</File>
 			<File
-				RelativePath="..\..\세포 염색기 메인화면\Main.bmp"
+				RelativePath=".\res\main.bmp"
 				>
 			</File>
 			<File
-				RelativePath=".\res\main.bmp"
+				RelativePath="..\..\세포 염색기 메인화면\Main.bmp"
 				>
 			</File>
 			<File
@@ -809,11 +809,11 @@
 				>
 			</File>
 			<File
-				RelativePath="E:\ButtonBitmap\StartButton.bmp"
+				RelativePath=".\res\ButtonBmp\StartButton.bmp"
 				>
 			</File>
 			<File
-				RelativePath=".\res\ButtonBmp\StartButton.bmp"
+				RelativePath="E:\ButtonBitmap\StartButton.bmp"
 				>
 			</File>
 			<File

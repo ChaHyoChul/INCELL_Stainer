@@ -55,6 +55,8 @@ SharedMem::SharedMem(void)
 	UnloaderPos[1][0] =  _wtoi(systemmanagerconfig->map[_T("Unloader_Position_2nd_X")]);
 	UnloaderPos[1][1] =  _wtoi(systemmanagerconfig->map[_T("Unloader_Position_2nd_Y")]);
 
+	ROW = _wtoi(systemmanagerconfig->map[_T("ROW")]);
+	COLUMN = _wtoi(systemmanagerconfig->map[_T("COLUMN")]);
 	//int inputNo = (_wtoi(systemmanagerconfig->map[_T("PRC_Input_No")]))/8;
 	//int outputNo = (_wtoi(systemmanagerconfig->map[_T("PRC_Output_No")]))/8;
 	//smCtrl.input_byte = new byte[inputNo];

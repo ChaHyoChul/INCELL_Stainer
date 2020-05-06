@@ -34,6 +34,8 @@
 #define Command_Load 9
 #define Command_DemoMode 10
 
+#define S_TEST	0
+
 class SharedMem
 {
  private:
@@ -165,6 +167,8 @@ class SharedMem
 	::CMapStringToPtr TPMap;
 	int LoaderPos[Loader_NO][2];
 	int UnloaderPos[Unloader_NO][2];
+	int ROW;
+	int COLUMN;
 	CReceipe* smRcp;
 	~SharedMem(void);
 	

@@ -167,6 +167,7 @@ void CSplashDlg::doStart()
 
 			
 			DisplayMessage(errmsg);
+			OutputDebugString(errmsg);
 		}		
 
 		if(CCasseteManager::Instance()->no_cassete >= 1)
@@ -182,8 +183,8 @@ void CSplashDlg::doStart()
 			}
 		}
 
-//		step = 6;
-		step = 12;
+		step = 6;
+//		step = 12;
 		break;
 
 	case 6:
@@ -198,6 +199,12 @@ void CSplashDlg::doStart()
 		step = 7;
 		break;
 
+#if S_TEST == 1
+	case 7:
+		DisplayMessage(_T("Skip Origin when TEST Mode..."));
+		step = 11;
+		break;
+#else
 	case 7:
 		try {
 		DisplayMessage(_T("Origin Check..."));
@@ -216,6 +223,7 @@ void CSplashDlg::doStart()
 			CMotionThread::Instance()->MotionCtrl->InitializePRC(Config_path);
  		//step = 6;
  		}
+#endif
 		/*
 		DisplayMessage(_T("Client Socket Loading..."));
 		if(!CMotionThread::Instance()->initClientSock(errmsg)){

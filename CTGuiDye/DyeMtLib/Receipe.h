@@ -2,8 +2,8 @@
 #define Pos_Axis 2
 #define X_Axis 0
 #define Y_Axis 1
-#define NUMBER_OF_X 6
-#define NUMBER_OF_Y 4
+#define NUMBER_OF_X 10
+#define NUMBER_OF_Y 2
 #define MAX_RECEIPE 128
 
 enum Receipe_Type {DipAndOut = 0, DipAndOut_Gauze = 1, Dip = 2, Wait =3, Finish = 4, Load_Dip = 5};

@@ -40,6 +40,8 @@ public:
 	int LSavedItem, LSavedSubitem;
 	int LayoutListIndex;
 
+	int iMaxCount;
+
 
 //	afx_msg void OnBnClickedOk();
 //	afx_msg void OnBnClickedCancel();
@@ -59,4 +61,5 @@ public:
 	afx_msg void OnNMClickListLayoutselect(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnBnClickedButtonLayoutselectup();
 	afx_msg void OnBnClickedButtonLayoutselectdown();
+	afx_msg void OnBnClickedOk();
 };

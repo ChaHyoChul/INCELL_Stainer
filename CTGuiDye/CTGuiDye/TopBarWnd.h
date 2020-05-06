@@ -25,7 +25,7 @@ public:
 
 	HDC dc;
 	CDC hDC;
-	CRect rect;
+	CRect _rect;
 	CDC MemDC;
 	CBitmap* pOldbmp;
 	CBitmap m_Bitmap;

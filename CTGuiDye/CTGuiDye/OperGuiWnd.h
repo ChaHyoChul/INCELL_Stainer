@@ -23,6 +23,8 @@ public:
 
 	void SolNameBKDraw(int pos1, int pos2);
 	void SolNameDisplay(int pos1, int pos2); //, BOOL bRedraw);
+
+	UINT MakeFormat(int LayoutIndex);
 	
 protected:
 	DECLARE_MESSAGE_MAP()

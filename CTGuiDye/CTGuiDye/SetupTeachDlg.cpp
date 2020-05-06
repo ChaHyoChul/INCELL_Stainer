@@ -65,6 +65,7 @@ BEGIN_MESSAGE_MAP(CSetupTeachDlg, CDialogListPage)
 	ON_WM_TIMER()
 	ON_BN_CLICKED(IDC_CHECK1, &CSetupTeachDlg::OnBnClickedCheck1)
 	ON_BN_CLICKED(IDC_BTN_HOLD, &CSetupTeachDlg::OnBnClickedBtnHold)
+	ON_BN_CLICKED(IDC_BTN_EXIT, &CSetupTeachDlg::OnBnClickedBtnExit)
 END_MESSAGE_MAP()
 
 
@@ -200,7 +201,7 @@ void CSetupTeachDlg::InsertHeaderItemData()
 	m_List_Teach.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 17,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("돋음")); 
+	hNewFont=CreateFont( 17,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_Teach.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 	m_List_Teach.InsertColumn(0,_T("Position"),LVCFMT_CENTER,160,-1);
@@ -695,4 +696,10 @@ void CSetupTeachDlg::OnBnClickedCheck1()
 void CSetupTeachDlg::OnBnClickedBtnHold()
 {
 	theApp.isPassword_ = false;
+}
+
+void CSetupTeachDlg::OnBnClickedBtnExit()
+{
+	//::PostQuitMessage(WM_QUIT);		
+	AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_APP_EXIT);	// 프로그램 종료하기
 }

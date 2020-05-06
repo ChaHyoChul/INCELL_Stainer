@@ -13,9 +13,10 @@
 #define CASSETTE_WIDTH 75
 #define CASSETTE_HEIGHT 85
 #define NAME_WIDTH 75
-#define NAME_HEIGHT 35
+//#define NAME_HEIGHT 35
+#define NAME_HEIGHT 45
 #define FONT_WIDTH 10
-#define FONT_HEIGHT 6
+#define FONT_HEIGHT 14
 
 #define LAYOUT_LEFT_MARGIN 0//5+5+5+10+20+10//10+5+10+20+20
 #define LAYOUT_TOP_MARGIN 0//10+10+10+20
@@ -68,9 +69,16 @@ int COperGuiWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	pFont_ = new CFont();
 	ASSERT(pFont_);
-	pFont_->CreateFont( FONT_WIDTH, FONT_HEIGHT, 0, FW_HEAVY,
-		FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		DEFAULT_QUALITY,DEFAULT_PITCH, _T("±¼¸²") );
+//	pFont_->CreateFont( FONT_WIDTH, FONT_HEIGHT, 0, FW_HEAVY,
+//		FW_DONTCARE, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+//		DEFAULT_QUALITY,DEFAULT_PITCH, _T("±¼¸²") );
+//	pFont_->CreateFont( FONT_HEIGHT, FONT_WIDTH, 0, 0, FW_BOLD,
+//		FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+//		DEFAULT_QUALITY,DEFAULT_PITCH, _T("Times New Roman") );
+	pFont_->CreateFont( FONT_HEIGHT, FONT_WIDTH, 0, 0, FW_BOLD,
+		FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+		DEFAULT_QUALITY,DEFAULT_PITCH, _T("Arial") );
+
 
 	brhBath.CreateSolidBrush( RGB(230, 232, 250) );
 	brhCassette.CreateSolidBrush( RGB(0, 0, 156) );
@@ -133,60 +141,70 @@ void COperGuiWnd::SolNameDisplay(int pos1, int pos2)
 	CString str; // ·¹ÀÌ¾Æ¿ô ÀÌ¸§
 	str = theApp.strLay;
 	
-	CRect rt = CRect( (HORIZONTALLENGTH*pos1)+1+(LAYOUT_LEFT_MARGIN), (VERTICALLENGTH*pos2)+6+(LAYOUT_TOP_MARGIN), (HORIZONTALLENGTH*pos1+(LAYOUT_LEFT_MARGIN))-1+NAME_WIDTH, (VERTICALLENGTH*pos2+(LAYOUT_TOP_MARGIN))-1+NAME_HEIGHT );
+	CRect rt = CRect( (HORIZONTALLENGTH*pos1)+1+(LAYOUT_LEFT_MARGIN), (VERTICALLENGTH*pos2)+10+(LAYOUT_TOP_MARGIN), (HORIZONTALLENGTH*pos1+(LAYOUT_LEFT_MARGIN))-1+NAME_WIDTH, (VERTICALLENGTH*pos2+(LAYOUT_TOP_MARGIN))-1+NAME_HEIGHT );
 	CFont*    pOldFont = (CFont*)MemDC.SelectObject( pFont_ );
 
 	MemDC.FillSolidRect(&rt, RGB( 255, 255, 255 ) );
 
 	if(pos1 == 0){
 		int x = pos2;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 1){
 		int x = pos2 + 2;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 2){
 		int x = pos2 + 4;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 3){
 		int x = pos2 + 6;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 4){
 		int x = pos2 + 8;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 5){
 		int x = pos2 + 10;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 6){
 		int x = pos2 + 12;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 7){
 		int x = pos2 + 14;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 8){
 		int x = pos2 + 16;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	else if(pos1 == 9){
 		int x = pos2 + 18;
+		UINT nFormat = MakeFormat(x);
 		MemDC.SetTextColor(RGB(0, 0, 0));
-		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, DT_CENTER|DT_VCENTER|DT_WORDBREAK );	
+		::DrawText(MemDC.GetSafeHdc(), theApp.m_pLayout->Layout[x].solution_name, theApp.m_pLayout->Layout[x].solution_name.GetLength(), rt, nFormat );	
 	}
 	Invalidate( FALSE );
 }
@@ -217,4 +235,19 @@ void COperGuiWnd::OnLButtonDblClk(UINT nFlags, CPoint point)
 	//	}
 	//}
 	CWnd::OnLButtonDblClk(nFlags, point);
+}
+
+
+UINT COperGuiWnd::MakeFormat(int LayoutIndex)
+{
+	CString strSolution = theApp.m_pLayout->Layout[LayoutIndex].solution_name;
+	int spaceIndex = strSolution.Find(_T(" "));
+
+	UINT nFormat = DT_CENTER|DT_VCENTER;
+	if(spaceIndex != -1)
+	{
+		nFormat = DT_CENTER|DT_WORDBREAK;
+	}
+
+	return nFormat;
 }

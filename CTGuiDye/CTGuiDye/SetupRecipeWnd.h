@@ -15,6 +15,7 @@ public:
 
 	void StageDraw(int pos1, int pos2);
 	void StageNumber();
+	void StageNumber(CString* LayoutList);
 
 
 protected:
@@ -27,6 +28,7 @@ public:
 	CDC hDC;
 	CRect rect;
 	CDC MemDC;
+	CFont* pFont_;
 	CBitmap* pOldbmp;
 	CBitmap m_Bitmap;
 };

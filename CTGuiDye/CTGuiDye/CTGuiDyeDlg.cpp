@@ -72,6 +72,7 @@ BEGIN_MESSAGE_MAP(CCTGuiDyeDlg, CDialog)
 	ON_MESSAGE(WM_POS,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnPos)
 	ON_MESSAGE(WM_POS2,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnPos2)
     ON_MESSAGE(WM_FINAL,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnFinal)
+	ON_MESSAGE(WM_SOL,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnSol)
 	ON_MESSAGE(WM_INPUTNAME,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnInputName)
 
 	ON_MESSAGE(WM_EXIT,  (LRESULT (__cdecl CWnd::* )(WPARAM,LPARAM))&CCTGuiDyeDlg::OnExit)
@@ -333,6 +334,9 @@ LRESULT CCTGuiDyeDlg::OnRecipe(WPARAM wparam, LPARAM lparam)
 		pDlgMap_->Show(_T("TitleBar"));
 		pDlgMap_->Show(_T("SetupRecipe"));
 		pDlgMap_->Show(_T("MenuSetup"));
+
+		((CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")))->initStageDraw();
+		((CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")))->LayoutNameUpdate();
 	}
 	return 0;
 }
@@ -389,15 +393,15 @@ LRESULT CCTGuiDyeDlg::OnLayload(WPARAM wparam, LPARAM lparam)
 		else if((int)wparam == 3 || theApp.LayNameIndex_ == 3){
 
 			((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->GetMatchedLayoutName();
-TRACE(L"##100");
+
 			theApp.m_pLayoutMgr->ReadLayout(theApp.m_pLayout, theApp.strLay);
-TRACE(L"##101");
+
 			((CSetupLayoutDlg*)pDlgMap_->GetDialog(_T("SetupLayout")))->initLayout(theApp.strLay);
-TRACE(L"##102");
+
 			((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->UpdateSolName();
-TRACE(L"##103");
+
 			((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->LayoutNameUpdate();
-TRACE(L"##104");
+
 			((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->RecipeComboUpdate();
 		}
 		// init
@@ -420,7 +424,7 @@ LRESULT CCTGuiDyeDlg::OnRcpUpdate(WPARAM wparam, LPARAM lparam)
 {
 	( (COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->RecipeComboUpdate();
 	if(theApp.RcpNameIndex_ == 1){
-		( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->RecipeLoad(theApp.RecipeName);
+		( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->RecipeLoad(theApp.strRcp);
 	}
 	else{
 		( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->RecipeLoad(_T(""));
@@ -441,6 +445,7 @@ LRESULT CCTGuiDyeDlg::Onsplash(WPARAM wparam, LPARAM lparam)
 	((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->GetMatchedLayoutName();
 
 	theApp.m_pLayoutMgr->ReadLayout(theApp.m_pLayout, theApp.strLay);
+	theApp.ConvertLayout();
 
 //	((CSetupLayoutDlg*)pDlgMap_->GetDialog(_T("SetupLayout")))->initLayout(theApp.strLay);
 	((COperGui2Dlg*)pDlgMap_->GetDialog(_T("OperGui")) )->UpdateSolName();
@@ -452,6 +457,8 @@ LRESULT CCTGuiDyeDlg::Onsplash(WPARAM wparam, LPARAM lparam)
 
 	( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->RecipeComboUpdate();
 	( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->RecipeLoad(theApp.strRcp);
+	( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->initStageDraw();
+	( (CSetupRecipeDlg*)pDlgMap_->GetDialog(_T("SetupRecipe")) )->LayoutNameUpdate();
 
 	( (CSetupLayoutDlg*)pDlgMap_->GetDialog(_T("SetupLayout")) )->LayoutComboUpdate();
 	( (CSetupLayoutDlg*)pDlgMap_->GetDialog(_T("SetupLayout")) )->initLayout();
@@ -524,6 +531,24 @@ LRESULT CCTGuiDyeDlg::OnFinal(WPARAM wparam, LPARAM lparam)
 		theApp.Message = CMotionThread::Instance()->CMessage;
 		int ret = dlg.DoModal();
 	}
+	return 0;
+}
+
+LRESULT CCTGuiDyeDlg::OnSol(WPARAM wparam, LPARAM lparam)
+{
+	if(wparam == 1)
+	{
+		CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("WaterSupply Open"));
+		theApp.pBitmapWnd[WATERSUPPLYBTN]->ShowWindow(false);
+		theApp.pBitmapWnd[WATERCLOSEBTN]->ShowWindow(true);
+	}
+	else if(wparam == 2)
+	{
+		CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("WaterSupply Close"));
+		theApp.pBitmapWnd[WATERSUPPLYBTN]->ShowWindow(true);
+		theApp.pBitmapWnd[WATERCLOSEBTN]->ShowWindow(false);
+	}
+
 	return 0;
 }
 

@@ -25,9 +25,19 @@ CCTGuiDyeApp::CCTGuiDyeApp()
 	m_pLayout = new CLayout;
 	m_pLayoutMgr = new CLayoutMgr;
 	m_pLayoutMgr->InitLayoutMgr();
+
+	m_pRecipeMgr = new CReceipeMgr;
+	m_pRecipeMgr->InitReceipeMgr();
+
+	strVersion.Format(_T("[ver 2.5.1]"));
 	// InitInstance에 모든 중요한 초기화 작업을 배치합니다.
 }
-
+CCTGuiDyeApp::~CCTGuiDyeApp()
+{
+	delete m_pLayout;
+	delete m_pLayoutMgr;
+	delete m_pRecipeMgr;
+}
 
 // 유일한 CCTGuiDyeApp 개체입니다.
 CCTGuiDyeApp theApp;
@@ -76,6 +86,7 @@ BOOL CCTGuiDyeApp::InitInstance()
 	SharedMem::Instance()->dCount = 0;
 
 	SharedMem::Instance()->isRunning = false;
+
 
 	// 대화 상자가 닫혔으므로 응용 프로그램의 메시지 펌프를 시작하지 않고  응용 프로그램을 끝낼 수 있도록 FALSE를
 	// 반환합니다.
@@ -135,4 +146,12 @@ void CCTGuiDyeApp::LastRcpLayNameLoad()
 	if(state != 0){
 		printf("File close Error!");
 	}	
+}
+
+void CCTGuiDyeApp::ConvertLayout()
+{
+	for(int i = 0; i < 20; i++)
+	{
+		LayoutSol[i] = m_pLayout->Layout[i].solution_name;
+	}
 }

@@ -1,8 +1,6 @@
 #pragma once
 #include "afxwin.h"
 
-
-
 // CSplashDlg 대화 상자입니다.
 
 class CSplashDlg : public CDialog

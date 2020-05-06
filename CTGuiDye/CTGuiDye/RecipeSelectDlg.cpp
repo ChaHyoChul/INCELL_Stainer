@@ -19,16 +19,17 @@ CRecipeSelectDlg::CRecipeSelectDlg(CWnd* pParent /*=NULL*/)
 	LSavedSubitem = 0;
 	RecipeListIndex = -1;
 
+	iMaxCount = 0;
+
 	m_pRecipe= CReceipe::Instance();
-	m_pRecipeMgr = new CReceipeMgr();
-	m_pRecipeMgr->InitReceipeMgr();	
+	m_pRecipeMgr = theApp.m_pRecipeMgr;	
 }
 
 
 CRecipeSelectDlg::~CRecipeSelectDlg()
 {
 //	delete m_pRecipe;		//modify_final_200207 //수정 마지막_200207 
-	delete m_pRecipeMgr;
+//	delete m_pRecipeMgr;
 }
 
 void CRecipeSelectDlg::DoDataExchange(CDataExchange* pDX)
@@ -77,7 +78,37 @@ BOOL CRecipeSelectDlg::OnInitDialog()
 	RecipeListIndex = -1;
 
 	InitFont();
-	RecipeListUpdate();
+	
+
+	int buff = MAX_RECIPE_NUM;
+
+	CString pSRcpName[MAX_RECIPE_NUM];
+	m_pRecipeMgr->GetNameList(pSRcpName, buff);
+	iMaxCount = m_pRecipeMgr->GetMaxCount();
+
+	if(iMaxCount <= 0 )
+		return TRUE;
+
+	LSavedItem = 0;
+
+	for(int x=0; x<buff; x++)
+	{
+		if(pSRcpName[x].Trim() != _T(""))
+			m_List_RecipeSelect.SetItemText( x, 1, pSRcpName[x] );
+		else
+			iMaxCount--;
+
+		if(pSRcpName[x] == theApp.strRcp)
+		{
+			LSavedItem = x;
+		}
+	}
+	
+	m_List_RecipeSelect.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+	m_List_RecipeSelect.SetItemState(LSavedItem, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+	m_List_RecipeSelect.EnsureVisible(LSavedItem, FALSE);
+	m_List_RecipeSelect.SetFocus();
+	
 
 //	OnBnClickedButtonRecipeselectdown();
 
@@ -116,7 +147,7 @@ void CRecipeSelectDlg::InsertHeadItemInit()
 	m_List_RecipeSelect.GetClientRect(&rect);
 
 	HFONT hNewFont;     
-	hNewFont=CreateFont( 20,0,0,0,0,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("돋음")); 
+	hNewFont=CreateFont( 20,0,0,0,FW_BOLD,0,0,0,HANGEUL_CHARSET,3,2,1, VARIABLE_PITCH | FF_MODERN,_T("Arial")); 
 	m_List_RecipeSelect.SendMessage( WM_SETFONT, (WPARAM)hNewFont, (LPARAM)TRUE);
 
 
@@ -158,14 +189,20 @@ void CRecipeSelectDlg::RecipeListUpdate()       // Setup Recipe combobox update
 	//CString* pSRcpName = new CString[buff];
 	CString pSRcpName[MAX_RECIPE_NUM];
 	m_pRecipeMgr->GetNameList(pSRcpName, buff);
+	iMaxCount = m_pRecipeMgr->GetMaxCount();
+
 	for(int x=0; x<buff; x++){
-		if(pSRcpName[x] != _T(""))
+		if(pSRcpName[x].Trim() != _T(""))
 			m_List_RecipeSelect.SetItemText( x, 1, pSRcpName[x] );
+		else
+			iMaxCount--;
 	}
+
+	
 	//delete [] pSRcpName;
 
 	//if(theApp.RcpNameIndex_ == 1){
-	//	m_Combo_SRecipe.SetWindowText(theApp.RecipeName);
+	//	m_Combo_SRecipe.SetWindowText(theApp.strRcp);
 	//}
 	//else{
 	//	m_Combo_SRecipe.SetWindowText(theApp.strRcp);
@@ -206,12 +243,13 @@ void CRecipeSelectDlg::OnLvnKeydownListRecipeselect(NMHDR *pNMHDR, LRESULT *pRes
 			CRect rect;
 
 			if(LSavedSubitem == 1){
-				//m_List_RecipeSelect.GetSubItemRect(LSavedItem, LSavedSubitem, LVIR_BOUNDS, rect);
-				//m_List_RecipeSelect.ClientToScreen(rect);
-				//this->ScreenToClient(rect);
-				//GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowText(m_List_RecipeSelect.GetItemText(LSavedItem, LSavedSubitem));
-				//GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowPos(NULL, rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top, SWP_SHOWWINDOW);
-				//GetDlgItem(IDC_EDIT_RECIPESELECT)->SetFocus();
+				RecipeListIndex = 0;
+				m_List_RecipeSelect.GetSubItemRect(LSavedItem, LSavedSubitem, LVIR_BOUNDS, rect);
+				m_List_RecipeSelect.ClientToScreen(rect);
+				this->ScreenToClient(rect);
+				GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowText(m_List_RecipeSelect.GetItemText(LSavedItem, LSavedSubitem));
+				GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowPos(NULL, rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top, SWP_SHOWWINDOW);
+				GetDlgItem(IDC_EDIT_RECIPESELECT)->SetFocus();
 			}
 		}
 	}
@@ -224,11 +262,26 @@ void CRecipeSelectDlg::OnNMClickListRecipeselect(NMHDR *pNMHDR, LRESULT *pResult
 
 	LSavedItem = LSavedSubitem = -1;
 //	GetDlgItem(IDC_EDIT_RECIPESELECT)->SetWindowPos(NULL, 0, 0, 0, 0, SWP_HIDEWINDOW);
+	
+	iMaxCount = m_pRecipeMgr->GetMaxCount();
 
 	if(pNMView->iItem != -1)
 	{
-		LSavedItem = pNMView->iItem;
-		LSavedSubitem = pNMView->iSubItem;
+		CString tempStr = m_List_RecipeSelect.GetItemText(pNMView->iItem, 1);
+
+		if(tempStr != _T(""))
+		{
+			LSavedItem = pNMView->iItem;
+			LSavedSubitem = pNMView->iSubItem;
+		}
+		else
+		{
+			LSavedItem = iMaxCount -1;
+			m_List_RecipeSelect.SetItemState( -1, 0, LVIS_SELECTED|LVIS_FOCUSED );
+			m_List_RecipeSelect.SetItemState(LSavedItem, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+			m_List_RecipeSelect.EnsureVisible(LSavedItem, FALSE);
+			m_List_RecipeSelect.SetFocus();
+		}
 	}
 
 	*pResult = 0;
@@ -271,6 +324,20 @@ void CRecipeSelectDlg::OnBnClickedButtonRecipeselectdown()
 void CRecipeSelectDlg::OnBnClickedOk()
 {
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+	//m_pRecipeMgr->ChangeMatchedLayout(pRcpName[RecipeListIndex], pLayName[LayoutListIndex]);
+	CString strRecipe = _T("");
+	CString strLayout = _T("");
+
+	strRecipe = m_List_RecipeSelect.GetItemText(LSavedItem, 1);
+	m_pRecipeMgr->GetMatchedLayoutName(&strLayout, strRecipe);
+	theApp.strRcp = strRecipe;
+	theApp.strLay = strLayout;
+
+	theApp.m_pLayoutMgr->ReadLayout(theApp.m_pLayout, theApp.strLay);
+	theApp.ConvertLayout();
+
+	::SendMessage(GetParent()->GetSafeHwnd(), WM_RCPLOAD, 0, 0);
+
 	OnOK();
 }
 

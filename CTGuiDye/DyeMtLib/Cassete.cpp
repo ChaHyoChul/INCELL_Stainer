@@ -20,6 +20,8 @@ CCassete::CCassete(int waittime,int _startpos, int x, int y)
 	pos[0] = x;
 	pos[1] = y;
 	startpos = _startpos;
+
+	bIsShutdownContinueStart = false;
 	//numberOfSG=nSG;
 }
 CCassete::CCassete()
@@ -33,6 +35,8 @@ CCassete::CCassete()
 	_endTime = StartTime;
 	stage = 0;
 	startpos = 1;
+
+	bIsShutdownContinueStart = false;
 	//numberOfSG = 50;
 }
 
@@ -111,11 +115,14 @@ bool CCassete::DoNextStep()
 		if(stage == 0)
 		{
 			int waitstage = -1;
-			Step++;
+			//Step++;
 			stage++;
+			Step = rcps->receipes[stage-1].step;
+
 			for (int i=0;i<rcps->nReceipe;i++)
 			{
 				if(rcps->receipes[i].step == Step+1)
+				//if(rcps->receipes[i].step == rcps->receipes[stage].step+1)
 				{
 					waitstage = i-1;
 					break;
@@ -142,36 +149,42 @@ bool CCassete::DoNextStep()
 		else
 		{
 		
-		if (rcps->receipes[stage-1].rType == Finish)
-		{
-			return true;
-		} 
-		else
-		{
-		int waitstage = -1;
-		Step++;
-		stage++;
-		for (int i=0;i<rcps->nReceipe;i++)
-		{
-			if(rcps->receipes[i].step == Step+1)
+			if (rcps->receipes[stage-1].rType == Finish)
 			{
-				waitstage = i-1;
-				break;
-			}
-			else if(i == rcps->nReceipe -1)
+				return true;
+			} 
+			else
 			{
-				waitstage = i-1;
-				break;
+				int waitstage = -1;
+				//Step++;
+				stage++;
+				Step = rcps->receipes[stage-1].step;
+
+				for (int i=0;i<rcps->nReceipe;i++)
+				{
+
+					if(rcps->receipes[i].step == Step+1)
+					//if(rcps->receipes[i].step == rcps->receipes[stage].step+1)
+					{
+						waitstage = i-1;
+						break;
+					}
+					else if(i == rcps->nReceipe -1)
+					{
+						waitstage = i-1;
+						break;
+					}
+					
+					
+				}
+				pos[X_Axis] = rcps->receipes[stage-1].Pos[X_Axis];
+				pos[Y_Axis] = rcps->receipes[stage-1].Pos[Y_Axis];
+				StartTime = GetTickCount();
+				_endTime = StartTime + rcps->receipes[waitstage].time;
+				IsHandle = true;
+				_isEndWait = false;
+				return true;
 			}
-		}
-		pos[X_Axis] = rcps->receipes[stage-1].Pos[X_Axis];
-		pos[Y_Axis] = rcps->receipes[stage-1].Pos[Y_Axis];
-		StartTime = GetTickCount();
-		_endTime = StartTime + rcps->receipes[waitstage].time;
-		IsHandle = true;
-		_isEndWait = false;
-		return true;
-		}
 
 		}
 	}
@@ -199,7 +212,7 @@ void CCassete::StartWaitTime()
 	int waitstage = -1;
 	for (int i=0;i<rcps->nReceipe;i++)
 	{
-		if(rcps->receipes[rcps->nReceipe-1].step == Step)
+		if(rcps->receipes[rcps->nReceipe-1].step == Step)	// 맨 마지막일경우
 		{
 			if(rcps->receipes[i].step == Step)
 			{
@@ -207,6 +220,16 @@ void CCassete::StartWaitTime()
 				break;
 			}
 		}
+
+		//else if( bIsShutdownContinueStart )	//  이어실행하기일 경우  200519  이도훈
+		//{
+		//	if(rcps->receipes[i].step == rcps->receipes[stage].step)
+		//	{
+		//		waitstage = i-1;
+		//		break;
+		//	}
+		//}
+
 		else
 		{
 			if(rcps->receipes[i].step == Step+1)

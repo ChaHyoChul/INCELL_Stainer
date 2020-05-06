@@ -149,6 +149,7 @@
 #define IDC_BTN_SBACK                   1030
 #define IDC_STATIC_OPERDISPLAY          1031
 #define IDC_BUTTON_NUM2                 1031
+#define IDC_BTN_RECIPE2                 1031
 #define IDC_LIST_INPUT                  1032
 #define IDC_LIST_TEACH                  1032
 #define IDC_BUTTON_NUM3                 1032
@@ -171,6 +172,7 @@
 #define IDC_BUTTON_SPACE                1041
 #define IDC_BTN_HOLD                    1041
 #define IDC_EDIT_BASE                   1042
+#define IDC_BTN_EXIT                    1042
 #define IDC_BUTTON_MINUS                1043
 #define IDC_STATIC_Z                    1045
 #define IDC_STATIC_Y                    1046
@@ -387,6 +389,8 @@
 #define IDC_BUTTON_RECIPELAYOUTCHANGE2_RECIPE_DOWN 1203
 #define IDC_BUTTON_RECIPELAYOUTCHANGE2_LATOUT_DOWN 1204
 #define IDC_BUTTON_RECIPELAYOUTCHANGE2_LATOUT_UP 1205
+#define IDC_STATIC_VERSION              1208
+#define IDC_STATIC_RND_VERSION          1208
 
 // Next default values for new objects
 // 
@@ -394,7 +398,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        252
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1206
+#define _APS_NEXT_CONTROL_VALUE         1209
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

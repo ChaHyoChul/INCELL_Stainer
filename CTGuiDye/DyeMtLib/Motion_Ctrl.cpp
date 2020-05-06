@@ -33,7 +33,10 @@ void CMotion_Ctrl::InitializePRC(char* path)
 	output = config->map[_T("CTS_Output_No")];
 	motor = config->map[_T("CTS_Motor_No")];
 
-	
+	row = shMem->ROW;
+	column = shMem->COLUMN;
+
+
 	//나머지 teaching point도 똑같이 
 	for(int i=0;i < NUMBER_OF_TEACH;i++)
 	{
@@ -107,16 +110,16 @@ bool CMotion_Ctrl::MoveToTank(int x, int y, bool grab)
 		{
 			case 0:
 				tp = shMem->smTP[LOADER];
-				_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+				_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 				break;
-			case 5:
-				tp = shMem->smTP[UNLOADER];
-				_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+//			case column:
+//				tp = shMem->smTP[UNLOADER];
+//				_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 				break;
 			default:
 				tp = shMem->smTP[TANK1ST];
 				_offsetAdd(&tp,x-1,shMem->smTP[OFFSET_X]);
-				_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+				_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 				break;
 		}
 
@@ -202,16 +205,16 @@ bool CMotion_Ctrl::GrabCassete(int x, int y)
 	{
 	case 0:
 		tp = shMem->smTP[LOADER];
-		_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+		_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 		break;
-	case 5:
-		tp = shMem->smTP[UNLOADER];
-		_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+//	case column:
+//		tp = shMem->smTP[UNLOADER];
+//		_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 		break;
 	default:
 		tp = shMem->smTP[TANK1ST];
 		_offsetAdd(&tp,x-1,shMem->smTP[OFFSET_X]);
-		_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+		_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 		break;
 	}
 	
@@ -252,16 +255,16 @@ bool CMotion_Ctrl::ReleaseCassete(int x, int y)
 		{
 		case 0:
 			tp = shMem->smTP[LOADER];
-			_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+			_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 			break;
-		case 5:
-			tp = shMem->smTP[UNLOADER];
-			_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+//		case column:
+//			tp = shMem->smTP[UNLOADER];
+//			_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 			break;
 		default:
 			tp = shMem->smTP[TANK1ST];
 			_offsetAdd(&tp,x-1,shMem->smTP[OFFSET_X]);
-			_offsetAdd(&tp,-(3-y),shMem->smTP[OFFSET_Y]);
+			_offsetAdd(&tp,-((row-1)-y),shMem->smTP[OFFSET_Y]);
 			break;
 		}
 		_offsetAdd(&tp,1,shMem->smTP[OFFSET_CLAMP]);

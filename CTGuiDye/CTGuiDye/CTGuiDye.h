@@ -23,6 +23,7 @@ class CCTGuiDyeApp : public CWinApp
 {
 public:
 	CCTGuiDyeApp();
+	~CCTGuiDyeApp();
 	
 // 재정의입니다.
 public:
@@ -34,14 +35,17 @@ public:
 	unsigned int					sCount;
 	unsigned int					dCount;
 
+	CString strVersion;
+
 	CString strRcp;
-	CString RecipeName;
+	//CString RecipeName;
 	CString strLay;
 	CString LayoutSol[24];
 	CString LastRcp, LastLay;
 	CString Pos1, Pos2;
 	CLayoutMgr* m_pLayoutMgr;
 	CLayout* m_pLayout;
+	CReceipeMgr* m_pRecipeMgr;
 	CString Message;
 	CString Errmsg;
 	int ClickPosition[2];
@@ -65,7 +69,8 @@ public:
 
 	void LastRcpLayNameSave();
 	void LastRcpLayNameLoad();
-
+	
+	void ConvertLayout();
 
 // 구현입니다.
 

@@ -226,7 +226,7 @@ LRESULT CALLBACK CCustomProgressBar::ProgressBarProc(HWND hWnd, UINT msg, WPARAM
 		pcpb->m_cx = rc.right - rc.left;
 		pcpb->m_cy = rc.bottom - rc.top;
 
-		hFont = CreateFont(18, 0, 0, 0, 500, 0, 0, 0, 0, 0, 0, 0, 0, _T("Arial"));
+		hFont = CreateFont(18, 0, 0, 0, FW_BOLD, 0, 0, 0, 0, 0, 0, 0, 0, _T("Arial"));
 		hOldFont = (HFONT)SelectObject(hdc, hFont);
 		SetBkMode(hdc, TRANSPARENT);
 
