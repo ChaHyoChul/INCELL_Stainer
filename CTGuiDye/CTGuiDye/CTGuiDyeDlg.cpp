@@ -522,10 +522,40 @@ LRESULT CCTGuiDyeDlg::OnFinal(WPARAM wparam, LPARAM lparam)
 		}
 	}
 	else if(wparam == 3){
+		// hccha.22.04.30 
+		// 아래 코드를 수정해서, 계속 실행하도록 해 본다 
 		theApp.Message = CMotionThread::Instance()->CMessage;
 		sndPlaySound(_T("\\SD Card\\wav\\beep-09.wav"), SND_LOOP);
 		int ret = dlg.DoModal();
 		sndPlaySound(NULL, SND_ASYNC);
+
+// 		if (CMotionThread::Instance()->DemoMode == true && 
+// 			CMotionThread::Instance()->DemoContinueMode == true && 
+// 			CMotionThread::Instance()->is_running_start_button == true) 
+// 		{
+// 			CCasseteManager* tempCasMgr = CMotionThread::Instance()->CasMgr;
+// 			int tempNumCassette = tempCasMgr->no_cassete;
+// 			if(tempNumCassette > 0)
+// 			{
+// 				for( int i = 0; i < tempNumCassette ; i++)
+// 				{
+// 					CMotionThread::Instance()->deleteCassette(0);
+// 				}
+// 			}
+// 			CMotionThread::Instance()->selectContinue(false);
+// 			CMotionThread::Instance()->loadCassete(1);
+// 
+// 			CString strrun;
+// 			if(!CMotionThread::Instance()->doRun(strrun)) {
+// 				// AfxMessageBox(strrun, MB_OK);
+// 			}
+// 		}
+// 		else {
+// 			theApp.Message = CMotionThread::Instance()->CMessage;
+// 			sndPlaySound(_T("\\SD Card\\wav\\beep-09.wav"), SND_LOOP);
+// 			int ret = dlg.DoModal();
+// 			sndPlaySound(NULL, SND_ASYNC);
+// 		}
 	}
 	else{
 		theApp.Message = CMotionThread::Instance()->CMessage;

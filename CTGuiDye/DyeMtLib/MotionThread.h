@@ -90,6 +90,7 @@ public:
 	int grabCnt;//그랩 실패시 재시도 횟수
 	int orgCnt;//오리진 재시도 횟수
 	bool DemoMode;
+	bool DemoContinueMode;	// hccha.22.04.30 
 	CString strerd;
 	char* cherr;
 	int dipNo;
@@ -98,6 +99,10 @@ public:
 	bool Exsist_Senosr;
 
 	bool bIsShutdownContinueStart;
+
+	// hccha. 22.04.29
+	bool is_running_start_button; 
+
 	// Implement 
 private:
 	static CMotionThread *pinstance;

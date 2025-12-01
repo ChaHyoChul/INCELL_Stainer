@@ -70,4 +70,6 @@ public:
 	afx_msg void OnBnClickedCheck1();
 	afx_msg void OnBnClickedBtnHold();
 	afx_msg void OnBnClickedBtnExit();
+	afx_msg void OnBnClickedCheckDemoCont();
+	CButton m_Continue;
 };

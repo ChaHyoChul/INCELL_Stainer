@@ -783,6 +783,11 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 				theApp.Message = strrun;
 				M_dlg.DoModal();
 			}
+			// hccha. 04.29 : Demo Continue Run 플래그 
+			else {
+				CMotionThread::Instance()->is_running_start_button = true;
+			}
+
 		}
 		else if( Message == IDCANCEL ){
 			CMotionThread::Instance()->selectContinue(false);
@@ -798,7 +803,11 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 					theApp.Message = strrun;
 					M_dlg.DoModal();
 				}
-			}						
+				// hccha. 04.29 : Demo Continue Run 플래그 
+				else {
+					CMotionThread::Instance()->is_running_start_button = true;
+				}						
+			}
 		}
 	}
 	else if( ( LastRackState[0] != _T("") && _ttoi(LastRackState[0]) > 0 && LastRackState[0] != _T("0") ) || ( LastRackState[1] != _T("") && _ttoi(LastRackState[1]) > 0 && LastRackState[1] != _T("0") ) ){
@@ -946,7 +955,10 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 				theApp.Message = strrun;
 				M_dlg.DoModal();
 			}
-
+			// hccha. 04.29 : Demo Continue Run 플래그 
+			else {
+				CMotionThread::Instance()->is_running_start_button = true;
+			}
 		}
 		else if( result == IDNO ){
 
@@ -975,6 +987,11 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 					theApp.Message = strrun;
 					M_dlg.DoModal();
 				}
+				// hccha. 04.29 : Demo Continue Run 플래그 
+				else {
+					CMotionThread::Instance()->is_running_start_button = true;
+				}
+
 			}						
 		}
 		else if( result == IDCANCEL ){
@@ -1008,6 +1025,11 @@ LRESULT COperGui2Dlg::OnStartBtn(WPARAM wparam, LPARAM lparam)
 				theApp.Message = strrun;
 				M_dlg.DoModal();
 			}
+			// hccha. 04.29: Demo Continue Run 플래그  
+			else {
+				CMotionThread::Instance()->is_running_start_button = true;
+			}
+
 		}		
 	}
 
@@ -1024,6 +1046,9 @@ LRESULT COperGui2Dlg::OnStopBtn(WPARAM wparam, LPARAM lparam)
 		theApp.Message = strstop;
 		dlg.DoModal();
 	}
+	// hccha. 04.29: Demo Continue Run 플래그  
+	CMotionThread::Instance()->is_running_start_button = false;
+
 	return 0;
 }
 

@@ -28,6 +28,7 @@ void CSetupTeachDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_LIST_TEACH, m_List_Teach);
 	DDX_Radio(pDX, IDC_RADIO_STEP, (int&)m_Radio);
 	DDX_Control(pDX, IDC_CHECK1, m_Demo);
+	DDX_Control(pDX, IDC_CHECK_DEMO_CONT, m_Continue);
 }
 
 void CSetupTeachDlg::StartPageWork()
@@ -66,6 +67,7 @@ BEGIN_MESSAGE_MAP(CSetupTeachDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_CHECK1, &CSetupTeachDlg::OnBnClickedCheck1)
 	ON_BN_CLICKED(IDC_BTN_HOLD, &CSetupTeachDlg::OnBnClickedBtnHold)
 	ON_BN_CLICKED(IDC_BTN_EXIT, &CSetupTeachDlg::OnBnClickedBtnExit)
+	ON_BN_CLICKED(IDC_CHECK_DEMO_CONT, &CSetupTeachDlg::OnBnClickedCheckDemoCont)
 END_MESSAGE_MAP()
 
 
@@ -693,6 +695,23 @@ void CSetupTeachDlg::OnBnClickedCheck1()
 	 }
 }
 
+void CSetupTeachDlg::OnBnClickedCheckDemoCont()
+{
+	if (m_Demo.GetCheck() == TRUE)
+	{
+		if (m_Continue.GetCheck()) 
+		{
+			CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Demo-Continue Button Check"));
+			CMotionThread::Instance()->DemoContinueMode = true;
+		}
+		else 
+		{
+			CLogManager::Instance()->WriteLog(CLogManager::Exception,_T("Demo-Continue Button Uncheck"));
+			CMotionThread::Instance()->DemoContinueMode = false;
+		}
+	}
+}
+
 void CSetupTeachDlg::OnBnClickedBtnHold()
 {
 	theApp.isPassword_ = false;
@@ -703,3 +722,4 @@ void CSetupTeachDlg::OnBnClickedBtnExit()
 	//::PostQuitMessage(WM_QUIT);		
 	AfxGetMainWnd()->PostMessage(WM_COMMAND,ID_APP_EXIT);	// 프로그램 종료하기
 }
+

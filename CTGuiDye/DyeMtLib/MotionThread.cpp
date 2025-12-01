@@ -23,6 +23,7 @@ CMotionThread::CMotionThread(void)
 	//emptybufIndex = 0;
 	
 	DemoMode = false;
+	DemoContinueMode = false;
 	OffsetTime = 0;
 	curTime = 0;
 	stTime = 0;
@@ -36,6 +37,9 @@ CMotionThread::CMotionThread(void)
 	stopTime = 0;
 	restartTime = 0;
 	bIsShutdownContinueStart = false;
+
+	// hccha.22.04.29
+	is_running_start_button = false;
 }
 
 CMotionThread::~CMotionThread(void)
@@ -332,7 +336,9 @@ bool CMotionThread::doRun(CString& strErrMsg)
 		{
 			log->WriteLog(CLogManager::Exception,_T("Current State is Stop"));
 			CMessage = _T("Release Stop Button");
+			// hccha. 22.04.30 
 			::PostMessage(hwndparent, WM_FINAL, 0, 0);
+			//::SendMessage(hwndparent, WM_FINAL, 0, 0);
 			bRtn = true;
 		}
 		else
@@ -733,6 +739,14 @@ void CMotionThread::executeToStop()
 			step = 2000;
 		break;
 	case 2000:
+		// hccha.22.04.29 
+		if (CMotionThread::Instance()->DemoMode == true && 
+			CMotionThread::Instance()->is_running_start_button == true) 
+		{
+			changeRunMode(SharedMem::To_Run, true);
+			break;
+		}
+		// 
 		step = 0;
 		changeRunMode(SharedMem::TStop, true);
 		break;
@@ -767,7 +781,9 @@ void CMotionThread::executeToRun()
 			if(!(CasMgr->readRunstep(&nStep_[SharedMem::TRun],&oprTime,&curTime,&OffsetTime,&stTime,&isGrab)))
 			{
 				CMessage = _T("Running Information Load Fails");
+				// hccha.22.04.30 
 				::PostMessage(hwndparent, WM_FINAL, 0,0 );
+				//::SendMessage(hwndparent, WM_FINAL, 0,0 );
 // 				int tmppos[2];
 // 				tmppos[0] = CasMgr->GetCassete(isHandle)->pos[0];
 // 				tmppos[1] = CasMgr->GetCassete(isHandle)->pos[1];
@@ -1051,7 +1067,9 @@ void CMotionThread::errProc(CMtException e)
 	{
 		CMessage = e.EX_Str;
 		if(hwndparent != NULL){
+			// hccha.22.04.30 
 			::PostMessage(hwndparent, WM_FINAL, 0, 0);
+			//::SendMessage(hwndparent, WM_FINAL, 0, 0);
 		}
 	}
 	changeRunMode(SharedMem::TError,true);//에러모드
@@ -2599,7 +2617,9 @@ void CMotionThread::executeRun()
 	case 90000:
 		changeRunMode(SharedMem::To_Stop,true);
 		CMessage = _T("Finish!!");
+		// hccha.22.04.30 
 		::PostMessage(hwndparent, WM_FINAL, 3, 0);
+		//::SendMessage(hwndparent, WM_FINAL, 3, 0);
 		step =0;
 		break;
 		
