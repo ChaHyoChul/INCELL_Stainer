@@ -36,7 +36,7 @@
 
 // hccha. 아래 S_TEST를 1로 하면, Motion 동작 없이 화면만 테스트 할 수 있다 
 #define S_TEST	0
-//#define S_TEST	1
+// #define S_TEST	1
 
 
 class SharedMem
